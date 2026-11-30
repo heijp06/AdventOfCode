@@ -36,3 +36,5 @@ advent_test
 build/
 .vscode
 out.txt
+obj/
+bin/
