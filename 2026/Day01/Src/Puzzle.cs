@@ -9,12 +9,12 @@ public class Puzzle(ImmutableList<string> rows)
         .OrderByDescending(g => g.Count())
         .Take(3)
         .Select(g => Convert.ToInt64(g.Key))
-        .Aggregate(1L, (acc, l) => acc * l);
+        .Aggregate((acc, l) => acc * l);
 
     public long Part2() => rows
         .GroupBy(s => s)
         .OrderBy(g => g.Count())
         .Take(3)
         .Select(g => Convert.ToInt64(g.Key))
-        .Aggregate(1L, (acc, l) => acc * l);
+        .Aggregate((acc, l) => acc * l);
 }
