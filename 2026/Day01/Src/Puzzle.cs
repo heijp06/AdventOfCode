@@ -4,13 +4,17 @@ namespace Src;
 
 public class Puzzle(ImmutableList<string> rows)
 {
-    public int Part1()
-    {
-        return -1;
-    }
+    public long Part1() => rows
+            .GroupBy(s => s)
+            .OrderByDescending(s => s.Count())
+            .Take(3)
+            .Select(s => Convert.ToInt64(s.Key))
+            .Aggregate(1L, (acc, l) => acc * l);
 
-    public int Part2()
-    {
-        return -1;
-    }
+    public long Part2() => rows
+            .GroupBy(s => s)
+            .OrderBy(s => s.Count())
+            .Take(3)
+            .Select(s => Convert.ToInt64(s.Key))
+            .Aggregate(1L, (acc, l) => acc * l);
 }
