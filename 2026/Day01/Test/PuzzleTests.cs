@@ -5,7 +5,11 @@ namespace Test;
 
 public class PuzzleTests
 {
-    private readonly ImmutableList<string> _data = [];
+    private readonly ImmutableList<string> _data = [
+        "57", "57", "55", "57", "76", "78", "57", "45", "43", "78", "43",
+        "76", "43", "78", "57", "45", "57", "76", "43", "43", "76"
+        ];
+
     private Puzzle _puzzle;
 
     [SetUp]
@@ -17,12 +21,12 @@ public class PuzzleTests
     [Test]
     public void Test1()
     {
-        Assert.That(_puzzle.Part1(), Is.EqualTo(-1));
+        Assert.That(_puzzle.Part1(), Is.EqualTo(186276));
     }
 
     [Test]
     public void Test2()
     {
-        Assert.That(_puzzle.Part2(), Is.EqualTo(-1));
+        Assert.That(_puzzle.Part2(), Is.EqualTo(193050));
     }
 }
