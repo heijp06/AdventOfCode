@@ -22,6 +22,7 @@ public class Puzzle(ImmutableList<string> rows)
 
   public int Part2()
   {
-    return -1;
+    var input = rows[0];
+    return 6 * input.Length - input.Aggregate(0, (acc, c) => Math.Max(acc, "rvbgyo".IndexOf(c)));
   }
 }
