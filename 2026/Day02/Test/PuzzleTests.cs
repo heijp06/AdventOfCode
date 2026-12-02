@@ -5,24 +5,17 @@ namespace Test;
 
 public class PuzzleTests
 {
-    private readonly ImmutableList<string> _data = [];
-    private Puzzle _puzzle;
+  [TestCase("roygbv", 11)]
+  [TestCase("vbgyor", 30)]
+  [TestCase("vvvvvv", 35)]
+  public void Test1(string input, int expected)
+  {
+    var puzzle = new Puzzle([input]);
+    Assert.That(puzzle.Part1(), Is.EqualTo(expected));
+  }
 
-    [SetUp]
-    public void Setup()
-    {
-        _puzzle = new Puzzle(_data);
-    }
-
-    [Test]
-    public void Test1()
-    {
-        Assert.That(_puzzle.Part1(), Is.EqualTo(-1));
-    }
-
-    [Test]
-    public void Test2()
-    {
-        Assert.That(_puzzle.Part2(), Is.EqualTo(-1));
-    }
+  [Test]
+  public void Test2()
+  {
+  }
 }
