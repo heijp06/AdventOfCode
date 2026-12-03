@@ -7,10 +7,15 @@ public class Puzzle(ImmutableList<string> rows)
 {
     public int Part1()
     {
-        return -1;
+        return Solve(true);
     }
 
     public int Part2()
+    {
+        return Solve(false);
+    }
+
+    private int Solve(bool part1)
     {
         var grid = new Grid(rows);
         ImmutableList<(int, int)> trees = [.. grid.Find('#')];
@@ -20,7 +25,7 @@ public class Puzzle(ImmutableList<string> rows)
         {
             foreach (var (row2, column2) in trees)
             {
-                if ((row1, column1).CompareTo((row2, column2)) >= 0) continue;
+                if ((row1, column1).CompareTo((row2, column2)) >= 0 || (part1 && row1 != row2)) continue;
 
                 var dRow = row2 - row1;
                 var dColumn = column2 - column1;
