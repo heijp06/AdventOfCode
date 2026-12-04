@@ -21,32 +21,21 @@ public class Puzzle(ImmutableList<string> rows)
             var correct = true;
             for (var start = 0; start < length; start++)
             {
-                var color = '?';
-                for (var i = start; i < barcode.Length; i += length)
+                var count = Enumerable
+                        .Range(0, (barcode.Length - start - 1) / length + 1)
+                        .Select(i => barcode[start + i * length])
+                        .Distinct()
+                        .Count(c => c != '?');
+
+                if (count > 1)
                 {
-                    if (barcode[i] == '?')
-                        continue;
-
-                    if (color == '?')
-                    {
-                        color = barcode[i];
-                        continue;
-                    }
-
-                    if (color != barcode[i])
-                    {
-                        correct = false;
-                        break;
-                    }
-                }
-
-                if (!correct)
+                    correct = false;
                     break;
+                }
             }
             if (correct)
                 return length;
         }
-
         return barcode.Length;
     }
 }
