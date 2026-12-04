@@ -21,13 +21,11 @@ public class Puzzle(ImmutableList<string> rows)
             var correct = true;
             for (var start = 0; start < length; start++)
             {
-                var count = Enumerable
+                if (Enumerable
                         .Range(0, (barcode.Length - start - 1) / length + 1)
                         .Select(i => barcode[start + i * length])
                         .Distinct()
-                        .Count(c => c != '?');
-
-                if (count > 1)
+                        .Count(c => c != '?') > 1)
                 {
                     correct = false;
                     break;
