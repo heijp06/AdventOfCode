@@ -23,14 +23,22 @@ public class PuzzleTests
     [Test]
     public void Test2()
     {
-        Assert.That(_puzzle.Part2(), Is.EqualTo(-1));
+        Assert.That(_puzzle.Part2(), Is.EqualTo(35332647));
     }
 
     [Test]
-    public void TestNineOctBksp()
+    public void NineOctBksp()
     {
         var display = Display.Instance.Append('9').Octal().Backspace();
 
         Assert.That(display.Value, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void AddTwoSameCharStatesToHashSet()
+    {
+        var set = new HashSet<Display> { Display.Instance.Append('9'), Display.Instance.Append('9') };
+
+        Assert.That(set, Has.Count.EqualTo(1));
     }
 }

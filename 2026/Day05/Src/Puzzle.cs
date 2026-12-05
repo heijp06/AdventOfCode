@@ -8,13 +8,13 @@ public class Puzzle(ImmutableList<string> rows)
     public int Part1()
     {
         var commands = Parse();
-        HashSet<Display> current = new() { Display.Instance };
-        HashSet<Display> next = new();
+        HashSet<Display> displays = [Display.Instance];
+        HashSet<Display> current = [Display.Instance];
+        HashSet<Display> next = [];
 
         for (int i = 0; i < 3; i++)
         {
             Debug.WriteLine(string.Join(Environment.NewLine, current.Select(d => d.Value).Distinct().OrderBy(i => i).ToString()));
-            next.Clear();
             foreach (var display in current)
             {
                 foreach (var command in commands)
@@ -22,12 +22,14 @@ public class Puzzle(ImmutableList<string> rows)
                     next.Add(command(display));
                 }
             }
+            displays.UnionWith(next);
             (current, next) = (next, current);
+            next.Clear();
         }
 
         Debug.WriteLine(string.Join(Environment.NewLine, current.Select(d => d.Value).Distinct().OrderBy(i => i).ToString()));
 
-        return current
+        return displays
             .Select(d => d.Value)
             .Distinct()
             .Sum();

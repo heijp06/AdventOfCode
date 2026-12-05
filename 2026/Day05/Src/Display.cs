@@ -114,7 +114,7 @@ public class Display
     public Display Replace(char oldChar, char newChar) => new(_state.Replace(oldChar, newChar));
     public Display Multiply(char c) => new(_state.Multiply(c));
     public Display Divide(char c) => new(_state.Divide(c));
-    public override bool Equals(object? obj) => obj is Display other && _state == other._state;
+    public override bool Equals(object? obj) => obj is Display other && _state.Equals(other._state);
     public override int GetHashCode() => _state.GetHashCode();
     public override string ToString() => _state.ToString() ?? string.Empty;
 }
