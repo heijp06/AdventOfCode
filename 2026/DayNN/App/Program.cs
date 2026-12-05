@@ -1,5 +1,6 @@
 ﻿using Lib;
 using Src;
+using System.Diagnostics;
 
 namespace App;
 
@@ -9,7 +10,15 @@ internal static class Program
     {
         var puzzle = new Puzzle(Input.Rows());
 
-        Console.WriteLine($"Part 1: {puzzle.Part1()}");
-        Console.WriteLine($"Part 2: {puzzle.Part2()}");
+        DoPart(1, puzzle.Part1);
+        DoPart(2, puzzle.Part2);
+    }
+
+    private static void DoPart(int part, Func<int> solution)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var result = solution();
+        stopwatch.Stop();
+        Console.WriteLine($"Part {part}: {result} ({stopwatch.ElapsedMilliseconds} ms)");
     }
 }
