@@ -4,16 +4,8 @@ namespace Src;
 
 public class Puzzle(ImmutableList<string> rows)
 {
-    public int Part1()
-    {
-        return Solve(true);
-    }
-
-    public int Part2()
-    {
-        return Solve(false);
-    }
-
+    public int Part1() => Solve(true);
+    public int Part2() => Solve(false);
     private int Solve(bool part1 = true)
     {
         var commands = Parse();
@@ -24,11 +16,10 @@ public class Puzzle(ImmutableList<string> rows)
         {
             HashSet<Display> next = [.. current
                 .SelectMany(display => commands.Select(command => command(display))
-                .Where(display => !displays.Contains(display)))];
+                .Where(display => displays.Add(display)))];
             if (next.Count == 0)
                 break;
             current = next;
-            displays.UnionWith(current);
         }
 
         return displays
@@ -36,7 +27,6 @@ public class Puzzle(ImmutableList<string> rows)
             .Distinct()
             .Sum();
     }
-
     private ImmutableList<Func<Display, Display>> Parse()
     {
         return [
@@ -44,7 +34,6 @@ public class Puzzle(ImmutableList<string> rows)
             .Split(' ')
             .Select(ToButton)];
     }
-
     private Func<Display, Display> ToButton(string s) => s switch
     {
         "[oct]" => d => d.Octal(),
