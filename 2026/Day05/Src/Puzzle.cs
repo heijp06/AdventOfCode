@@ -1,4 +1,5 @@
 ﻿using System.Collections.Immutable;
+using System.Diagnostics;
 
 namespace Src;
 
@@ -7,8 +8,29 @@ public class Puzzle(ImmutableList<string> rows)
     public int Part1()
     {
         var commands = Parse();
+        HashSet<Display> current = new() { Display.Instance };
+        HashSet<Display> next = new();
 
-        return -1;
+        for (int i = 0; i < 3; i++)
+        {
+            Debug.WriteLine(string.Join(Environment.NewLine, current.Select(d => d.Value).Distinct().OrderBy(i => i).ToString()));
+            next.Clear();
+            foreach (var display in current)
+            {
+                foreach (var command in commands)
+                {
+                    next.Add(command(display));
+                }
+            }
+            (current, next) = (next, current);
+        }
+
+        Debug.WriteLine(string.Join(Environment.NewLine, current.Select(d => d.Value).Distinct().OrderBy(i => i).ToString()));
+
+        return current
+            .Select(d => d.Value)
+            .Distinct()
+            .Sum();
     }
 
     public int Part2()
@@ -16,7 +38,7 @@ public class Puzzle(ImmutableList<string> rows)
         return -1;
     }
 
-    private ImmutableList<Action<Display>> Parse()
+    private ImmutableList<Func<Display, Display>> Parse()
     {
         return [
             .. rows[0]
@@ -24,7 +46,7 @@ public class Puzzle(ImmutableList<string> rows)
             .Select(ToButton)];
     }
 
-    private Action<Display> ToButton(string s) => s switch
+    private Func<Display, Display> ToButton(string s) => s switch
     {
         "[oct]" => d => d.Octal(),
         "[bksp]" => d => d.Backspace(),

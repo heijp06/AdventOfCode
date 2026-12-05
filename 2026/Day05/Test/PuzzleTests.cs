@@ -25,4 +25,12 @@ public class PuzzleTests
     {
         Assert.That(_puzzle.Part2(), Is.EqualTo(-1));
     }
+
+    [Test]
+    public void TestNineOctBksp()
+    {
+        var display = Display.Instance.Append('9').Octal().Backspace();
+
+        Assert.That(display.Value, Is.EqualTo(1));
+    }
 }
