@@ -1,5 +1,4 @@
 ﻿using System.Collections.Immutable;
-using System.Diagnostics;
 
 namespace Src;
 
@@ -7,37 +6,34 @@ public class Puzzle(ImmutableList<string> rows)
 {
     public int Part1()
     {
+        return Solve(true);
+    }
+
+    public int Part2()
+    {
+        return Solve(false);
+    }
+
+    private int Solve(bool part1 = true)
+    {
         var commands = Parse();
         HashSet<Display> displays = [Display.Instance];
         HashSet<Display> current = [Display.Instance];
-        HashSet<Display> next = [];
 
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; !part1 || i < 3; i++)
         {
-            Debug.WriteLine(string.Join(Environment.NewLine, current.Select(d => d.Value).Distinct().OrderBy(i => i).ToString()));
-            foreach (var display in current)
-            {
-                foreach (var command in commands)
-                {
-                    next.Add(command(display));
-                }
-            }
-            displays.UnionWith(next);
-            (current, next) = (next, current);
-            next.Clear();
+            current = [.. current.SelectMany(display => commands.Select(command => command(display)))];
+            var before = displays.Count;
+            displays.UnionWith(current);
+            var after = displays.Count;
+            if (before == after)
+                break;
         }
-
-        Debug.WriteLine(string.Join(Environment.NewLine, current.Select(d => d.Value).Distinct().OrderBy(i => i).ToString()));
 
         return displays
             .Select(d => d.Value)
             .Distinct()
             .Sum();
-    }
-
-    public int Part2()
-    {
-        return -1;
     }
 
     private ImmutableList<Func<Display, Display>> Parse()
