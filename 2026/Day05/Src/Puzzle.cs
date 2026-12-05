@@ -16,11 +16,10 @@ public class Puzzle(ImmutableList<string> rows)
         {
             HashSet<Display> next = [.. current
                 .SelectMany(display => commands.Select(command => command(display))
-                .Where(display => !displays.Contains(display)))];
+                .Where(display => displays.Add(display)))];
             if (next.Count == 0)
                 break;
             current = next;
-            displays.UnionWith(current);
         }
 
         return displays
