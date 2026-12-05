@@ -16,6 +16,7 @@ public class Display
     private static class Factory
     {
         private static readonly IDisplayState _initialState = new InitialState();
+        private static readonly IDisplayState _overflowState = new OverflowState();
         public static IDisplayState Create() => _initialState;
         public static IDisplayState Create(char value) => value switch
         {
@@ -26,12 +27,14 @@ public class Display
         {
             0 => _initialState,
             _ when value < 10 => new CharState((char)('0' + value)),
+            _ when value > 9999 => _overflowState,
             _ => new IntState(value),
         };
         public static IDisplayState Create(string value) => value switch
         {
             "" or "0" => _initialState,
             _ when value.Length == 1 => new CharState(value[0]),
+            _ when value.Length > 4 => _overflowState,
             _ => new StringState(value)
         };
     }
@@ -99,6 +102,18 @@ public class Display
         public override bool Equals(object? obj) => obj is StringState other && other._value == _value;
         public override int GetHashCode() => _value.GetHashCode();
         public override string ToString() => $"\"{_value}\"";
+    }
+
+    private class OverflowState() : IDisplayState
+    {
+        public int IntValue => 0;
+        public IDisplayState Append(char c) => this;
+        public IDisplayState Backspace() => this;
+        public IDisplayState Divide(char c) => this;
+        public IDisplayState Multiply(char c) => this;
+        public IDisplayState Octal() => this;
+        public IDisplayState Replace(char oldChar, char newChar) => this;
+        public override string ToString() => $"OVERFLOW";
     }
 
     private Display(IDisplayState state)
