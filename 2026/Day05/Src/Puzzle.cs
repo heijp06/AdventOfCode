@@ -17,17 +17,18 @@ public class Puzzle(ImmutableList<string> rows)
     private int Solve(bool part1 = true)
     {
         var commands = Parse();
-        HashSet<Display> displays = [Display.Instance];
         HashSet<Display> current = [Display.Instance];
+        HashSet<Display> displays = [Display.Instance];
 
-        for (int i = 0; !part1 || i < 3; i++)
+        for (var i = 0; !part1 || i < 3; i++)
         {
-            current = [.. current.SelectMany(display => commands.Select(command => command(display)))];
-            var before = displays.Count;
-            displays.UnionWith(current);
-            var after = displays.Count;
-            if (before == after)
+            HashSet<Display> next = [.. current
+                .SelectMany(display => commands.Select(command => command(display))
+                .Where(display => !displays.Contains(display)))];
+            if (next.Count == 0)
                 break;
+            current = next;
+            displays.UnionWith(current);
         }
 
         return displays
