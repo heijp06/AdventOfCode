@@ -13,4 +13,6 @@ internal class CoordinateExtensionsTests
     public void Rotate270() => Assert.That((1, 2).Rotate270(), Is.EqualTo((2, -1)));
     [Test]
     public void Flip() => Assert.That((1, 2).Flip(), Is.EqualTo((2, 1)));
+    [Test]
+    public void Identity() => Assert.That((1, 2).Flip(), Is.EqualTo((2, 1)));
 }
