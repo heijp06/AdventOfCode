@@ -20,7 +20,7 @@ public class Puzzle(ImmutableList<string> rows)
         {
             if (row == 0)
             {
-                grid[row, 0] = lights.First(kvp => kvp.Value.Count == 2).Key;
+                grid[0, 0] = lights.First(kvp => kvp.Value.Count == 2).Key;
             }
             else
             {
@@ -32,8 +32,8 @@ public class Puzzle(ImmutableList<string> rows)
                 if (row == 0)
                 {
                     var count = column < width - 1 ? 3 : 2;
-                    var seen = column > 1 ? grid[row, column - 2] : -1;
-                    grid[row, column] = lights[grid[row, column - 1]]
+                    var seen = column > 1 ? grid[0, column - 2] : -1;
+                    grid[0, column] = lights[grid[0, column - 1]]
                         .First(light => light != seen && lights[light].Count == count);
                 }
                 else
