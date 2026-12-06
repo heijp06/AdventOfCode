@@ -14,7 +14,7 @@ internal static class Program
         DoPart(2, puzzle.Part2);
     }
 
-    private static void DoPart(int part, Func<int> solution)
+    private static void DoPart<TResult>(int part, Func<TResult> solution)
     {
         var stopwatch = Stopwatch.StartNew();
         var result = solution();

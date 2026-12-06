@@ -68,8 +68,8 @@ public class Puzzle(ImmutableList<string> rows)
         return dict.ToImmutableDictionary();
     }
 
-    public int Part2()
+    public string Part2()
     {
-        return -1;
+        return "-1";
     }
 }

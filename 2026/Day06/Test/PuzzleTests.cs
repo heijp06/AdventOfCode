@@ -32,6 +32,6 @@ public class PuzzleTests
     [Test]
     public void Test2()
     {
-        Assert.That(_puzzle.Part2(), Is.EqualTo(-1));
+        Assert.That(_puzzle.Part2(), Is.EqualTo("-1"));
     }
 }
