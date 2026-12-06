@@ -5,17 +5,71 @@ namespace Src;
 
 public class Puzzle(ImmutableList<string> rows)
 {
+    private delegate (int Row, int Column) Transform((int Row, int Column) pair);
+
     public int Part1()
     {
-        var lights = Parse();
+        var grid = Parse();
+        var size = grid.GetLength(0);
+
+        return grid[size / 2, size / 2];
+    }
+
+    public string Part2(Locations? locations = null)
+    {
+        locations ??= new()
+        {
+            ID1 = (47, 30),
+            ID2 = (29, 59),
+            ID3 = (56, 35),
+            Unknown = 2026
+        };
+
+        var grid = Parse();
+        var size = grid.GetLength(0);
+
+        var id1 = Find(grid, 1);
+        var id2 = Find(grid, 2);
+        var id3 = Find(grid, 3);
+        var idUnknown = Find(grid, locations.Unknown);
+
+        Transform toZero = c => c.Translate((-id1.Row, -id1.Column));
+        Transform fromZero = c => c.Translate((locations.ID1.Row, locations.ID1.Column));
+        ImmutableList<Transform> flips = [CoordinateExtensions.Identity, CoordinateExtensions.Flip];
+        ImmutableList<Transform> rotations = [
+            CoordinateExtensions.Identity, CoordinateExtensions.Rotate90,
+            CoordinateExtensions.Rotate180, CoordinateExtensions.Rotate270];
+        foreach (var (flip, rotate) in flips.SelectMany(flip => rotations.Select(rotation => (flip, rotation))))
+        {
+            Transform transform = c => fromZero(rotate(flip(toZero(c))));
+            if (transform(id2) == locations.ID2 && transform(id3) == locations.ID3)
+            {
+                var unknown = transform(idUnknown);
+                return $"{unknown.Row},{unknown.Column}";
+            }
+        }
+        throw new InvalidOperationException();
+    }
+
+    private static (int Row, int Column) Find(int[,] grid, int id)
+    {
+        int size = grid.GetLength(0);
+        for (var row = 0; row < size; row++)
+            for (var column = 0; column < size; column++)
+                if (grid[row, column] == id)
+                    return (row, column);
+        throw new InvalidOperationException();
+    }
+
+    private int[,] Parse()
+    {
+        var lights = ParseCoordinates();
 
         var width = (int)Math.Sqrt(lights.Count);
-
         if (width % 2 == 0)
             throw new InvalidOperationException();
 
         var grid = new int[width, width];
-
         for (int row = 0; row < width; row++)
         {
             if (row == 0)
@@ -45,10 +99,10 @@ public class Puzzle(ImmutableList<string> rows)
             }
         }
 
-        return grid[width / 2, width / 2];
+        return grid;
     }
 
-    private ImmutableDictionary<int, ImmutableList<int>> Parse()
+    private ImmutableDictionary<int, ImmutableList<int>> ParseCoordinates()
     {
         var dict = new Dictionary<int, ImmutableList<int>>();
         foreach (var (light, neighbors) in rows
@@ -66,18 +120,5 @@ public class Puzzle(ImmutableList<string> rows)
                     dict[neighbor] = [light];
         }
         return dict.ToImmutableDictionary();
-    }
-
-    public string Part2(Locations? locations = null)
-    {
-        locations ??= new()
-        {
-            ID1 = (47, 30),
-            ID2 = (29, 59),
-            ID3 = (56, 35),
-            Unknown = 2026
-        };
-
-        return "-1";
     }
 }
