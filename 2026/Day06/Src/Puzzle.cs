@@ -68,8 +68,16 @@ public class Puzzle(ImmutableList<string> rows)
         return dict.ToImmutableDictionary();
     }
 
-    public string Part2()
+    public string Part2(Locations? locations = null)
     {
+        locations ??= new()
+        {
+            ID1 = (47, 30),
+            ID2 = (29, 59),
+            ID3 = (56, 35),
+            Unknown = 2026
+        };
+
         return "-1";
     }
 }

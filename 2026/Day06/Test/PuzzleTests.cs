@@ -32,6 +32,14 @@ public class PuzzleTests
     [Test]
     public void Test2()
     {
-        Assert.That(_puzzle.Part2(), Is.EqualTo("-1"));
+        var locations = new Locations
+        {
+            ID1 = (11, 20),
+            ID2 = (10, 22),
+            ID3 = (12, 20),
+            Unknown = 7
+        };
+
+        Assert.That(_puzzle.Part2(locations), Is.EqualTo("12,22"));
     }
 }
