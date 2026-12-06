@@ -39,6 +39,7 @@ public class Puzzle(ImmutableList<string> rows)
         ImmutableList<Transform> rotations = [
             CoordinateExtensions.Identity, CoordinateExtensions.Rotate90,
             CoordinateExtensions.Rotate180, CoordinateExtensions.Rotate270];
+
         foreach (var (flip, rotate) in flips.SelectMany(flip => rotations.Select(rotation => (flip, rotation))))
         {
             Transform transform = c => fromZero(rotate(flip(toZero(c))));
@@ -48,6 +49,7 @@ public class Puzzle(ImmutableList<string> rows)
                 return $"{unknown.Row},{unknown.Column}";
             }
         }
+
         throw new InvalidOperationException();
     }
 
