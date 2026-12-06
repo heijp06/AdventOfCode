@@ -1,6 +1,0 @@
-<Solution>
-  <Project Path="../Lib/Lib.csproj" Id="797ee572-f3f3-4c87-8b66-edc32c4d6061" />
-  <Project Path="App/App.csproj" Id="13abfb56-a4e1-4582-ae75-de664551ccef" DefaultStartup="true" />
-  <Project Path="Src/Src.csproj" Id="8d685300-bab4-4eb8-b051-fad2fd39fc07" />
-  <Project Path="Test/Test.csproj" Id="091e26a1-5d47-42a4-83f0-fbf79c04e99e" />
-</Solution>
