@@ -32,7 +32,9 @@ public class Puzzle(ImmutableList<string> rows)
                 if (row == 0)
                 {
                     var count = column < width - 1 ? 3 : 2;
-                    grid[row, column] = lights[grid[row, column - 1]].First(light => lights[light].Count == count);
+                    var seen = column > 1 ? grid[row, column - 2] : -1;
+                    grid[row, column] = lights[grid[row, column - 1]]
+                        .First(light => light != seen && lights[light].Count == count);
                 }
                 else
                 {
