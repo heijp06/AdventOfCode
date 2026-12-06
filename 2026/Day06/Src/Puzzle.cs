@@ -26,8 +26,6 @@ public class Puzzle(ImmutableList<string> rows)
         };
 
         var grid = Parse();
-        var size = grid.GetLength(0);
-
         var id1 = Find(grid, 1);
         var id2 = Find(grid, 2);
         var id3 = Find(grid, 3);
