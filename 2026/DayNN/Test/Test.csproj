@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Lib\Lib.csproj" />
     <ProjectReference Include="..\Src\Src.csproj" />
   </ItemGroup>
 
