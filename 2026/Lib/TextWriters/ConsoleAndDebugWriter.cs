@@ -2,7 +2,7 @@
 
 namespace Lib.TextWriters;
 
-internal class ConsoleAndDebugWriter : TextWriter
+public class ConsoleAndDebugWriter : TextWriter
 {
     private readonly TextWriter _writer = new CompositeWriter(Console.Out, new DebugWriter());
 

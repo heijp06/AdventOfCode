@@ -6,18 +6,24 @@ public class Grid
 {
     public Grid(IEnumerable<string> rows)
     {
-        Width = rows.First().Length;
-        Height = rows.Count();
-        _matrix = new char[Height, Width];
+        var width = rows.First().Length;
+        var height = rows.Count();
+        _matrix = new char[height, width];
 
         foreach (var (line, row) in rows.Select((row, r) => (row, r)))
             for (int column = 0; column < Width; column++)
                 _matrix[row, column] = line[column];
     }
 
-    public int Width { get; }
+    public Grid(Grid grid)
+    {
+        _matrix = new char[grid.Height, grid.Width];
+        Array.Copy(grid._matrix, _matrix, _matrix.Length);
+    }
 
-    public int Height { get; }
+    public int Width => _matrix.GetLength(1);
+
+    public int Height => _matrix.GetLength(0);
 
     private readonly char[,] _matrix;
 
@@ -50,6 +56,7 @@ public class Grid
     public void Dump()
     {
         var writer = new ConsoleAndDebugWriter();
+        writer.WriteLine();
         Iterate((row, column) => writer.Write(
             this[row, column] + (column == Width - 1 ? Environment.NewLine : string.Empty)));
     }
