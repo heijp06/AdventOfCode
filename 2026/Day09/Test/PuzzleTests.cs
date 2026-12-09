@@ -5,24 +5,42 @@ namespace Test;
 
 public class PuzzleTests
 {
-    private readonly ImmutableList<string> _data = [];
-    private Puzzle _puzzle;
+    private static readonly ImmutableList<(ImmutableList<string>, int)> Data = [
+        ([
+            "...#..",
+            "......",
+            "F...F.",
+            "L..7..",
+            "......",
+            "...#.."], 290521),
+        ([
+            "F-7",
+            "|#|",
+            "L-J"], 50104),
+        ([
+            "..........",
+            ".|.F..|...",
+            "..|....-..",
+            "...L.F-..J",
+            "L...#...-.",
+            ".....-...|",
+            "..7#L..|..",
+            "|.........",
+            "..||..-.-.",
+            ".........."] , 1853455)
+    ];
 
-    [SetUp]
-    public void Setup()
+    [TestCaseSource(nameof(Data))]
+    public void Test1((ImmutableList<string>, int) data)
     {
-        _puzzle = new Puzzle(_data);
-    }
-
-    [Test]
-    public void Test1()
-    {
-        Assert.That(_puzzle.Part1(), Is.EqualTo(-1));
+        var (rows, expected) = data;
+        var puzzle = new Puzzle(rows);
+        Assert.That(puzzle.Part1(), Is.EqualTo(expected));
     }
 
     [Test]
     public void Test2()
     {
-        Assert.That(_puzzle.Part2(), Is.EqualTo(-1));
+        Assert.Inconclusive();
     }
 }
