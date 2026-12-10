@@ -7,16 +7,16 @@ public class Puzzle(ImmutableList<string> rows)
 {
     public long Part1()
     {
-        ////var grids = Parse();
+        var grids = Parse();
 
-        ////var result = 1L;
+        var result = 1L;
 
-        ////foreach (var grid in grids)
-        ////{
-        ////    result *= Solve1(grid);
-        ////}
+        foreach (var grid in grids)
+        {
+            result *= Solve1(grid);
+        }
 
-        return -1;
+        return result;
     }
 
     public long Part2()
@@ -64,6 +64,11 @@ public class Puzzle(ImmutableList<string> rows)
         }
 
         throw new InvalidOperationException();
+    }
+
+    private long Solve1(Grid grid)
+    {
+        return grid.Find('@').Sum(r => Solve1(grid, r.Item1, r.Item2));
     }
 
     private long Solve1(Grid grid, int row, int column)
