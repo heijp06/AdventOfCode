@@ -51,7 +51,10 @@ public class Puzzle(ImmutableList<string> rows)
             if (steps + best.Cost >= minSteps)
                 return minSteps;
             if (best.Cost == 0)
+            {
                 minSteps = Math.Min(minSteps, steps);
+                continue;
+            }
             foreach (var direction in directions)
             {
                 var newGroup = best.Move(grid, direction);
