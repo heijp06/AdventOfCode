@@ -1,0 +1,86 @@
+﻿using Lib;
+using System.Collections.Immutable;
+
+namespace Src;
+
+public class Puzzle(ImmutableList<string> rows)
+{
+    public long Part1()
+    {
+        var grids = Parse();
+
+        var result = 1L;
+
+        foreach (var grid in grids)
+        {
+            result *= Solve(grid);
+        }
+
+        return result;
+    }
+
+    private long Solve(Grid grid)
+    {
+        var result = 0L;
+        foreach (var (row, column) in grid.Find('@'))
+        {
+            result += Solve(grid, row, column);
+        }
+
+        return result;
+    }
+
+    private long Solve(Grid grid, int row, int column)
+    {
+        var current = ImmutableList.Create((row, column));
+        ImmutableList<(int, int)> directions = [(-1, 0), (1, 0), (0, -1), (0, 1)];
+
+        var steps = new int[grid.Height, grid.Width];
+        steps[row, column] = 1;
+
+        while (true)
+        {
+            var next = ImmutableList<(int, int)>.Empty;
+            foreach (var (row1, column1) in current)
+            {
+                var s = steps[row1, column1];
+                foreach (var (dRow, dColumn) in directions)
+                {
+                    var (row2, column2) = (row1 + dRow, column1 + dColumn);
+                    var tile = grid[(row2, column2)];
+                    if (tile == 'S')
+                        return s;
+                    if (steps[row2, column2] > 0 || tile == '#')
+                        continue;
+                    next = next.Add((row2, column2));
+                    steps[row2, column2] = s + 1;
+                }
+            }
+            current = next;
+        }
+    }
+
+    public int Part2()
+    {
+        return -1;
+    }
+
+    private ImmutableList<Grid> Parse()
+    {
+        var grids = ImmutableList<Grid>.Empty;
+        var start = 0;
+
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (string.IsNullOrWhiteSpace(rows[i]))
+            {
+                grids = grids.Add(new Grid(rows.GetRange(start, i - start)));
+                start = i + 1;
+            }
+        }
+
+        grids = grids.Add(new Grid(rows.GetRange(start, rows.Count - start)));
+
+        return grids;
+    }
+}
