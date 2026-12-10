@@ -7,30 +7,63 @@ public class Puzzle(ImmutableList<string> rows)
 {
     public long Part1()
     {
+        ////var grids = Parse();
+
+        ////var result = 1L;
+
+        ////foreach (var grid in grids)
+        ////{
+        ////    result *= Solve1(grid);
+        ////}
+
+        return -1;
+    }
+
+    public long Part2()
+    {
+        // 856400160: Too high.
         var grids = Parse();
 
         var result = 1L;
 
         foreach (var grid in grids)
         {
-            result *= Solve(grid);
+            result *= Solve2(grid);
         }
 
         return result;
     }
 
-    private long Solve(Grid grid)
+    private long Solve2(Grid grid)
     {
-        var result = 0L;
-        foreach (var (row, column) in grid.Find('@'))
+        var group = new Group([.. grid
+            .Find('@')
+            .Zip(grid.Find('S'), (position, shelter) => new Robot(position, shelter))]);
+        var queue = new PriorityQueue<(int, Group), int>();
+        queue.Enqueue((0, group), group.Cost);
+        var seen = new HashSet<Group> { group };
+        ImmutableList<(int, int)> directions = [(-1, 0), (1, 0), (0, -1), (0, 1)];
+        var minSteps = int.MaxValue;
+
+        while (queue.Count > 0)
         {
-            result += Solve(grid, row, column);
+            var (steps, best) = queue.Dequeue();
+            if (steps + best.Cost >= minSteps)
+                return minSteps;
+            if (best.Cost == 0)
+                minSteps = Math.Min(minSteps, steps);
+            foreach (var direction in directions)
+            {
+                var newGroup = best.Move(grid, direction);
+                if (seen.Add(newGroup))
+                    queue.Enqueue((steps + 1, newGroup), newGroup.Cost + steps + 1);
+            }
         }
 
-        return result;
+        throw new InvalidOperationException();
     }
 
-    private long Solve(Grid grid, int row, int column)
+    private long Solve1(Grid grid, int row, int column)
     {
         var current = ImmutableList.Create((row, column));
         ImmutableList<(int, int)> directions = [(-1, 0), (1, 0), (0, -1), (0, 1)];
@@ -58,11 +91,6 @@ public class Puzzle(ImmutableList<string> rows)
             }
             current = next;
         }
-    }
-
-    public int Part2()
-    {
-        return -1;
     }
 
     private ImmutableList<Grid> Parse()
