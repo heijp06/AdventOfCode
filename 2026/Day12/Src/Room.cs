@@ -1,5 +1,5 @@
 ﻿using Lib;
-using System.Diagnostics;
+using System.Text;
 
 namespace Src;
 
@@ -15,9 +15,6 @@ public abstract class Room // Haha!
 
     public static Room Create(char name, Grid recursive, Grid mundane)
     {
-        Debug.Assert(mundane.Width == mundane.Height);
-        Debug.Assert(mundane.Width % 2 == 1);
-
         var mid = mundane.Width / 2;
         var full = mundane.Width - 1;
 
@@ -29,35 +26,43 @@ public abstract class Room // Haha!
         var lengthNW = Path(mundane, north, west);
         var lengthNE = Path(mundane, north, east);
         var lengthNS = Path(mundane, north, south);
-        var lengthWE = Path(mundane, west, west);
-        var lengthWS = Path(mundane, west, west);
-        var lengthSE = Path(mundane, east, west);
+        var lengthWE = Path(mundane, west, east);
+        var lengthWS = Path(mundane, west, south);
+        var lengthES = Path(mundane, east, south);
+
+        var sb = new StringBuilder().Append(name).Append(": ");
+        if (lengthNW + lengthNE + lengthNS > 0) sb.Append('N');
+        if (lengthNW + lengthWE + lengthWS > 0) sb.Append('W');
+        if (lengthNE + lengthWE + lengthES > 0) sb.Append('E');
+        if (lengthNS + lengthWS + lengthES > 0) sb.Append('S');
 
         return new EmptyRoom();
     }
 
     private static int Path(Grid mundane, (int Row, int Column) start, (int Row, int Column) end)
     {
-        var lengths = new int[mundane.Height, mundane.Width];
+        var grid = new Grid(mundane);
+        grid[start] = ' ';
+        var length = 1;
         var current = new List<(int, int)> { start };
         var directions = new[] { (-1, 0), (0, -1), (0, 1), (1, 0) };
 
         while (current.Count != 0)
         {
             var next = new List<(int, int)>();
+            length++;
             foreach (var (row, column) in current)
             {
-                var length = lengths[row, column];
                 foreach (var (dRow, dColumn) in directions)
                 {
                     var (newRow, newColumn) = (row + dRow, column + dColumn);
                     if (newRow < 0 || newRow >= mundane.Height || newColumn < 0 || newColumn >= mundane.Width ||
-                        mundane[(newRow, newColumn)] != '.' || lengths[newRow, newColumn] != 0)
+                        grid[(newRow, newColumn)] != '.')
                         continue;
-                    lengths[newRow, newColumn] = length + 1;
                     next.Add((newRow, newColumn));
+                    grid[newRow, newColumn] = ' ';
                     if ((newRow, newColumn) == end)
-                        return lengths[newRow, newColumn];
+                        return length;
                 }
             }
             current = next;

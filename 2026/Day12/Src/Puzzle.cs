@@ -55,6 +55,8 @@ public class Puzzle(ImmutableList<string> rows)
             }
         }
 
+        rooms.Add(Room.Create(name, new Grid(recursive), new Grid(mundane)));
+
         return [.. rooms];
     }
 }
