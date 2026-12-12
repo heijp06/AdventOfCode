@@ -1,42 +1,49 @@
 ﻿using Lib;
-using System.Text;
 
 namespace Src;
 
-public abstract class Room // Haha!
+public class Room // Haha!
 {
-    private Room()
+    private Room(char name, Grid grid)
     {
+        Name = name;
+        Grid = grid;
     }
 
-    private class EmptyRoom : Room
-    {
-    }
+    public char Name { get; }
+    public Grid Grid { get; }
+    public int LengthNW { get; private init; }
+    public int LengthNE { get; private init; }
+    public int LengthNS { get; private init; }
+    public int LengthWE { get; private init; }
+    public int LengthWS { get; private init; }
+    public int LengthES { get; private init; }
+    public bool HasNorthOpening => LengthNW + LengthNE + LengthNS > 0;
+    public bool HasWestOpening => LengthNW + LengthWE + LengthWS > 0;
+    public bool HasEastOpening => LengthNE + LengthWE + LengthES > 0;
+    public bool HasSouthOpening => LengthNS + LengthWS + LengthES > 0;
 
     public static Room Create(char name, Grid recursive, Grid mundane)
     {
-        var mid = mundane.Width / 2;
-        var full = mundane.Width - 1;
+        var middle = mundane.Width / 2;
+        var end = mundane.Width - 1;
 
-        var north = (0, mid);
-        var west = (mid, 0);
-        var east = (mid, full);
-        var south = (full, mid);
+        var north = (0, middle);
+        var west = (middle, 0);
+        var east = (middle, end);
+        var south = (end, middle);
 
-        var lengthNW = Path(mundane, north, west);
-        var lengthNE = Path(mundane, north, east);
-        var lengthNS = Path(mundane, north, south);
-        var lengthWE = Path(mundane, west, east);
-        var lengthWS = Path(mundane, west, south);
-        var lengthES = Path(mundane, east, south);
+        Room room = new(name, recursive)
+        {
+            LengthNW = Path(mundane, north, west),
+            LengthNE = Path(mundane, north, east),
+            LengthNS = Path(mundane, north, south),
+            LengthWE = Path(mundane, west, east),
+            LengthWS = Path(mundane, west, south),
+            LengthES = Path(mundane, east, south),
+        };
 
-        var sb = new StringBuilder().Append(name).Append(": ");
-        if (lengthNW + lengthNE + lengthNS > 0) sb.Append('N');
-        if (lengthNW + lengthWE + lengthWS > 0) sb.Append('W');
-        if (lengthNE + lengthWE + lengthES > 0) sb.Append('E');
-        if (lengthNS + lengthWS + lengthES > 0) sb.Append('S');
-
-        return new EmptyRoom();
+        return room;
     }
 
     private static int Path(Grid mundane, (int Row, int Column) start, (int Row, int Column) end)
@@ -70,4 +77,6 @@ public abstract class Room // Haha!
 
         return 0;
     }
+
+    public override string ToString() => $"Room \"{Name}\"";
 }
