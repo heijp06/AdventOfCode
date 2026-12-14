@@ -73,4 +73,29 @@ public class GraphTests
             Assert.That(edge!.Weight, Is.EqualTo(weight), $"{keyOther} -> {key}");
         });
     }
+
+    [Test]
+    public void CannotAddAnEdgeToSelf()
+    {
+        Assert.That(() => new Graph
+            .Builder()
+            .AddEdge('A', 'A', 1)
+            .ToGraph(), Throws.InvalidOperationException);
+    }
+
+    [Test]
+    public void CannotAddAnEdgeBetweenTheSameNodesTwice()
+    {
+        Assert.That(() => new Graph
+            .Builder()
+            .AddEdge('A', 'B', 1)
+            .AddEdge('A', 'B', 1)
+            .ToGraph(), Throws.InvalidOperationException);
+    }
+
+    [Test]
+    public void CheapestRoute()
+    {
+        Assert.That(_graph.CheapestRoute('A', 'I'), Is.EqualTo(6));
+    }
 }

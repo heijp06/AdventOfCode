@@ -1,5 +1,6 @@
 ﻿using System.Collections.Immutable;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace Lib.Graphs;
 
@@ -14,7 +15,7 @@ public sealed record Node<TKey, TEdgeWeight>(TKey Key)
         Edges = Edges.SetItem(other.Key, new Edge<TKey, TEdgeWeight>(other, edgeWeight))
     };
 
-    public bool Equals(Node<TKey, TEdgeWeight>? other) => other != null && Key.Equals(other.Key);
+    public bool Equals(Node<TKey, TEdgeWeight>? other) => ReferenceEquals(this, other);
 
-    public override int GetHashCode() => Key.GetHashCode();
+    public override int GetHashCode() => RuntimeHelpers.GetHashCode(this);
 }

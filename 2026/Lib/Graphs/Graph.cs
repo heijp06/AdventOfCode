@@ -25,10 +25,19 @@ public class Graph<TNodeKey, TEdgeWeight>
 
         public Builder AddEdge(TNodeKey nodeKey1, TNodeKey nodeKey2, TEdgeWeight weight)
         {
+            if (nodeKey1.Equals(nodeKey2))
+                throw new InvalidOperationException(
+                    $"Cannot add an edge between node '{nodeKey1}' and node '{nodeKey1}'.");
+
             if (!_nodes.TryGetValue(nodeKey1, out var node1))
                 node1 = new Node<TNodeKey, TEdgeWeight>(nodeKey1);
             if (!_nodes.TryGetValue(nodeKey2, out var node2))
                 node2 = new Node<TNodeKey, TEdgeWeight>(nodeKey2);
+
+            if (node1.Edges.ContainsKey(nodeKey2) || node2.Edges.ContainsKey(nodeKey1))
+                throw new InvalidOperationException(
+                    $"There is already an edge between node '{nodeKey1}' and node '{nodeKey2}'.");
+
             _nodes[nodeKey1] = node1.AddEdge(node2, weight);
             _nodes[nodeKey2] = node2.AddEdge(node1, weight);
             return this;
@@ -38,6 +47,37 @@ public class Graph<TNodeKey, TEdgeWeight>
         {
             return new Graph<TNodeKey, TEdgeWeight>(_nodes.ToImmutableDictionary());
         }
+    }
+
+    public TEdgeWeight CheapestRoute(TNodeKey nodeKey1, TNodeKey nodeKey2)
+    {
+        var costs = new Dictionary<TNodeKey, TEdgeWeight> { [nodeKey1] = TEdgeWeight.Zero };
+        HashSet<TNodeKey> current = [nodeKey1];
+        HashSet<TNodeKey> next = [];
+
+        while (current.Count > 0)
+        {
+            foreach (var key in current)
+            {
+                var node = _nodes[key];
+                var cost = costs[key];
+                foreach (var edge in node.Edges)
+                {
+                    var newCost = cost + edge.Value.Weight;
+                    if (!costs.TryGetValue(edge.Key, out var otherCost) || newCost < otherCost)
+                    {
+                        if (!edge.Key.Equals(nodeKey2))
+                            next.Add(edge.Key);
+                        costs[edge.Key] = newCost;
+                    }
+                }
+            }
+
+            (current, next) = (next, current);
+            next.Clear();
+        }
+
+        return costs[nodeKey2];
     }
 }
 
@@ -57,14 +97,6 @@ public class Graph
             return new Graph<TNodeKey, TEdgeWeight>
                 .Builder()
                 .AddEdge(node1, node2, weight);
-        }
-
-        public Graph<TNodeKey, int>.Builder AddEdge<TNodeKey>(TNodeKey node1, TNodeKey node2)
-            where TNodeKey : notnull
-        {
-            return new Graph<TNodeKey, int>
-                .Builder()
-                .AddEdge(node1, node2, 1);
         }
     }
 }
