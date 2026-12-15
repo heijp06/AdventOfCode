@@ -43,6 +43,8 @@ public class Graph<TNodeKey, TEdgeWeight>
             return this;
         }
 
+        public Builder AddEdge(TNodeKey nodeKey1, TNodeKey nodeKey2) => AddEdge(nodeKey1, nodeKey2, TEdgeWeight.One);
+
         public Graph<TNodeKey, TEdgeWeight> ToGraph()
         {
             return new Graph<TNodeKey, TEdgeWeight>(_nodes.ToImmutableDictionary());

@@ -7,7 +7,19 @@ public class Puzzle(ImmutableList<string> rows)
 {
     public long Part1(int numberOfRecursions = 8)
     {
-        var rooms = Parse();
+        var current = Parse().ToImmutableDictionary(room => room.Name);
+        var next = new List<Room>(current.Count);
+
+        for (var i = 0; i <= numberOfRecursions; i++)
+        {
+            foreach (var room in current.Values)
+            {
+                next.Add(room.Expand(current));
+            }
+            current = next.ToImmutableDictionary(room => room.Name);
+            next.Clear();
+        }
+
         return -1;
     }
 

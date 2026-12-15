@@ -1,4 +1,6 @@
 ﻿using Lib;
+using Lib.Graphs;
+using System.Collections.Immutable;
 
 namespace Src;
 
@@ -22,6 +24,45 @@ public class Room // Haha!
     public bool HasWestOpening => LengthNW + LengthWE + LengthWS > 0;
     public bool HasEastOpening => LengthNE + LengthWE + LengthES > 0;
     public bool HasSouthOpening => LengthNS + LengthWS + LengthES > 0;
+    public int Width => Grid.Width;
+    public int Height => Grid.Height;
+
+    public Room Expand(ImmutableDictionary<char, Room> rooms)
+    {
+        var builder = new Graph<(int, int, char), long>.Builder();
+
+        for (var row = 0; row < Height; row++)
+        {
+            for (int column = 0; column < Width; column++)
+            {
+                var room = GetRoom(row, column);
+
+                var north = (row, column, 'N');
+                var west = (row, column, 'W');
+                var east = (row, column, 'E');
+                var south = (row, column, 'S');
+                if (room.LengthNW > 0) builder.AddEdge(north, west, room.LengthNW);
+                if (room.LengthNE > 0) builder.AddEdge(north, east, room.LengthNE);
+                if (room.LengthNS > 0) builder.AddEdge(north, south, room.LengthNS);
+                if (room.LengthWE > 0) builder.AddEdge(west, east, room.LengthWE);
+                if (room.LengthWS > 0) builder.AddEdge(west, south, room.LengthWS);
+                if (room.LengthES > 0) builder.AddEdge(east, south, room.LengthES);
+
+                if (row > 0 && HasNorthOpening && GetRoom(row - 1, column).HasSouthOpening)
+                    builder.AddEdge(north, (row - 1, column, 'S'));
+                if (column > 0 && HasWestOpening && GetRoom(row, column - 1).HasWestOpening)
+                    builder.AddEdge(west, (row, column - 1, 'E'));
+            }
+        }
+
+        var graph = builder.ToGraph();
+        _ = graph;
+
+        return this; // return that!!! (that room).
+
+        Room GetRoom(int row, int column) => rooms[Grid[row, column]];
+    }
+
 
     public static Room Create(char name, Grid recursive, Grid mundane)
     {
