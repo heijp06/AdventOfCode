@@ -14,12 +14,12 @@ public class Room // Haha!
 
     public char Name { get; }
     public Grid Grid { get; }
-    public int LengthNW { get; private init; }
-    public int LengthNE { get; private init; }
-    public int LengthNS { get; private init; }
-    public int LengthWE { get; private init; }
-    public int LengthWS { get; private init; }
-    public int LengthES { get; private init; }
+    public long LengthNW { get; private init; }
+    public long LengthNE { get; private init; }
+    public long LengthNS { get; private init; }
+    public long LengthWE { get; private init; }
+    public long LengthWS { get; private init; }
+    public long LengthES { get; private init; }
     public bool HasNorthOpening => LengthNW + LengthNE + LengthNS > 0;
     public bool HasWestOpening => LengthNW + LengthWE + LengthWS > 0;
     public bool HasEastOpening => LengthNE + LengthWE + LengthES > 0;
@@ -29,7 +29,33 @@ public class Room // Haha!
 
     public Room Expand(ImmutableDictionary<char, Room> rooms)
     {
-        var builder = new Graph<(int, int, char), long>.Builder();
+        var graph = BuildGraph(rooms);
+
+        var north = (0, Width);
+        var west = (Height, 0);
+        var east = (Height, 2 * Width);
+        var south = (2 * Height, Width);
+
+        return new Room(Name, Grid)
+        {
+            LengthNW = GetLength(north, west),
+            LengthNE = GetLength(north, east),
+            LengthNS = GetLength(north, south),
+            LengthWE = GetLength(west, east),
+            LengthWS = GetLength(west, south),
+            LengthES = GetLength(east, south),
+        };
+
+        long GetLength((int, int) start, (int, int) end)
+        {
+            graph.TryGetShortestRoute(start, end, out var length);
+            return length;
+        }
+    }
+
+    private Graph<(int, int), long> BuildGraph(ImmutableDictionary<char, Room> rooms)
+    {
+        var builder = new Graph<(int, int), long>.Builder();
 
         for (var row = 0; row < Height; row++)
         {
@@ -37,32 +63,26 @@ public class Room // Haha!
             {
                 var room = GetRoom(row, column);
 
-                var north = (row, column, 'N');
-                var west = (row, column, 'W');
-                var east = (row, column, 'E');
-                var south = (row, column, 'S');
+                // The doors are between the walls, multiply the indexes with 2 to put the walls at even
+                // indexes so that the doors can go at the odd indexes.
+                var north = (2 * row, 2 * column + 1);
+                var west = (2 * row + 1, 2 * column);
+                var east = (2 * row + 1, 2 * column + 2);
+                var south = (2 * row + 2, 2 * column + 1);
                 if (room.LengthNW > 0) builder.AddEdge(north, west, room.LengthNW);
                 if (room.LengthNE > 0) builder.AddEdge(north, east, room.LengthNE);
                 if (room.LengthNS > 0) builder.AddEdge(north, south, room.LengthNS);
                 if (room.LengthWE > 0) builder.AddEdge(west, east, room.LengthWE);
                 if (room.LengthWS > 0) builder.AddEdge(west, south, room.LengthWS);
                 if (room.LengthES > 0) builder.AddEdge(east, south, room.LengthES);
-
-                if (row > 0 && HasNorthOpening && GetRoom(row - 1, column).HasSouthOpening)
-                    builder.AddEdge(north, (row - 1, column, 'S'));
-                if (column > 0 && HasWestOpening && GetRoom(row, column - 1).HasWestOpening)
-                    builder.AddEdge(west, (row, column - 1, 'E'));
             }
         }
 
         var graph = builder.ToGraph();
-        _ = graph;
-
-        return this; // return that!!! (that room).
+        return graph;
 
         Room GetRoom(int row, int column) => rooms[Grid[row, column]];
     }
-
 
     public static Room Create(char name, Grid recursive, Grid mundane)
     {

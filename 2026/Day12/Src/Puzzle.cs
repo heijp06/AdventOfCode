@@ -20,7 +20,7 @@ public class Puzzle(ImmutableList<string> rows)
             next.Clear();
         }
 
-        return -1;
+        return current['T'].LengthWE - 1;
     }
 
     public long Part2()
