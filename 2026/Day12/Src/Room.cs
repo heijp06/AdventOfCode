@@ -20,10 +20,10 @@ public class Room // Haha!
     public long LengthWE { get; private init; }
     public long LengthWS { get; private init; }
     public long LengthES { get; private init; }
-    public bool HasNorthOpening => LengthNW + LengthNE + LengthNS > 0;
-    public bool HasWestOpening => LengthNW + LengthWE + LengthWS > 0;
-    public bool HasEastOpening => LengthNE + LengthWE + LengthES > 0;
-    public bool HasSouthOpening => LengthNS + LengthWS + LengthES > 0;
+    public bool HasNorthDoor => LengthNW + LengthNE + LengthNS > 0;
+    public bool HasWestDoor => LengthNW + LengthWE + LengthWS > 0;
+    public bool HasEastDoor => LengthNE + LengthWE + LengthES > 0;
+    public bool HasSouthDoor => LengthNS + LengthWS + LengthES > 0;
     public int Width => Grid.Width;
     public int Height => Grid.Height;
 
