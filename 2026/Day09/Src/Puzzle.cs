@@ -15,12 +15,10 @@ public class Puzzle(ImmutableList<string> rows)
     public long Part2()
     {
         var grid = new Grid(rows);
-        grid.Dump();
         if (grid.Find('.').Count() == 0)
             return CalculateCost(grid);
         var maxLength = grid.Width * grid.Height - grid.Find('#').Count();
         FillDeteministic(grid);
-        grid.Dump();
 
         while (true)
         {
@@ -39,10 +37,7 @@ public class Puzzle(ImmutableList<string> rows)
                         FillDeteministic(clone);
                         var cycleLength = GetCycleLength(clone, row, column);
                         if (cycleLength == maxLength)
-                        {
-                            clone.Dump();
                             return CalculateCost(clone);
-                        }
                         if (cycleLength <= 0)
                             if (newGrid != null)
                             {
@@ -53,10 +48,7 @@ public class Puzzle(ImmutableList<string> rows)
                                 newGrid = clone;
                     }
                     if (newGrid != null)
-                    {
                         grid = newGrid;
-                        grid.Dump();
-                    }
                 }
         }
     }
@@ -133,12 +125,12 @@ public class Puzzle(ImmutableList<string> rows)
 
         bool found = false;
 
-        if (up && down) { grid[(row, column)] = '|'; yield return '|'; found = true; }
-        else if (up && left) { grid[(row, column)] = 'J'; yield return 'J'; found = true; }
-        else if (up && right) { grid[(row, column)] = 'L'; yield return 'L'; found = true; }
-        else if (down && left) { grid[(row, column)] = '7'; yield return '7'; found = true; }
-        else if (down && right) { grid[(row, column)] = 'F'; yield return 'F'; found = true; }
-        else if (left && right) { grid[(row, column)] = '-'; yield return '-'; found = true; }
+        if (up && down) { yield return '|'; found = true; }
+        else if (up && left) { yield return 'J'; found = true; }
+        else if (up && right) { yield return 'L'; found = true; }
+        else if (down && left) { yield return '7'; found = true; }
+        else if (down && right) { yield return 'F'; found = true; }
+        else if (left && right) { yield return '-'; found = true; }
 
         if (found) yield break;
 
@@ -154,39 +146,39 @@ public class Puzzle(ImmutableList<string> rows)
 
         if (up)
         {
-            if (down1) { grid[(row, column)] = '|'; yield return '|'; }
-            if (left1) { grid[(row, column)] = 'J'; yield return 'J'; }
-            if (right1) { grid[(row, column)] = 'L'; yield return 'L'; }
+            if (down1) yield return '|';
+            if (left1) yield return 'J';
+            if (right1) yield return 'L';
             yield break;
         }
         else if (down)
         {
-            if (up1) { grid[(row, column)] = '|'; yield return '|'; }
-            if (left1) { grid[(row, column)] = '7'; yield return '7'; }
-            if (right1) { grid[(row, column)] = 'F'; yield return 'F'; }
+            if (up1) yield return '|';
+            if (left1) yield return '7';
+            if (right1) yield return 'F';
             yield break;
         }
         else if (left)
         {
-            if (up1) { grid[(row, column)] = 'J'; yield return 'J'; }
-            if (down1) { grid[(row, column)] = '7'; yield return '7'; }
-            if (right1) { grid[(row, column)] = '-'; yield return '-'; }
+            if (up1) yield return 'J';
+            if (down1) yield return '7';
+            if (right1) yield return '-';
             yield break;
         }
         else if (right)
         {
-            if (up1) { grid[(row, column)] = 'L'; yield return 'L'; }
-            if (down1) { grid[(row, column)] = 'F'; yield return 'F'; }
-            if (left1) { grid[(row, column)] = '-'; yield return '-'; }
+            if (up1) yield return 'L';
+            if (down1) yield return 'F';
+            if (left1) yield return '-';
             yield break;
         }
 
-        if (up1 && down1) { grid[(row, column)] = '|'; yield return '|'; }
-        if (up1 && left1) { grid[(row, column)] = 'J'; yield return 'J'; }
-        if (up1 && right1) { grid[(row, column)] = 'L'; yield return 'L'; }
-        if (down1 && left1) { grid[(row, column)] = '7'; yield return '7'; }
-        if (down1 && right1) { grid[(row, column)] = 'F'; yield return 'F'; }
-        if (left1 && right1) { grid[(row, column)] = '-'; yield return '-'; }
+        if (up1 && down1) yield return '|';
+        if (up1 && left1) yield return 'J';
+        if (up1 && right1) yield return 'L';
+        if (down1 && left1) yield return '7';
+        if (down1 && right1) yield return 'F';
+        if (left1 && right1) yield return '-';
     }
 
     private static long CalculateCost(Grid grid)
