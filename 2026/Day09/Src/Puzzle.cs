@@ -27,7 +27,6 @@ public class Puzzle(ImmutableList<string> rows)
                 {
                     if (grid[row, column] != '.')
                         continue;
-
                     Grid? newGrid = null;
                     Grid? clone;
                     foreach (var possibility in GetPossibilities(grid, row, column).Distinct())
