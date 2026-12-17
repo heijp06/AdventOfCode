@@ -25,38 +25,39 @@ public class Puzzle(ImmutableList<string> rows)
         while (true)
         {
             for (var row = 0; row < grid.Height; row++)
-            {
                 for (var column = 0; column < grid.Width; column++)
                 {
-                    if (grid[row, column] == '.')
+                    if (grid[row, column] != '.')
+                        continue;
+
+                    Grid? newGrid = null;
+                    Grid? clone;
+                    foreach (var possibility in GetPossibilities(grid, row, column).Distinct())
                     {
-                        Grid? newGrid = null;
-                        Grid? clone;
-                        foreach (var possibility in GetPossibilities(grid, row, column).Distinct())
+                        clone = new Grid(grid);
+                        clone[row, column] = possibility;
+                        FillDeteministic(clone);
+                        var cycleLength = GetCycleLength(clone, row, column);
+                        if (cycleLength == maxLength)
                         {
-                            clone = new Grid(grid);
-                            clone[row, column] = possibility;
-                            FillDeteministic(clone);
-                            var cycleLength = GetCycleLength(clone, row, column);
-                            if (cycleLength == maxLength)
-                                return CalculateCost(clone);
-                            if (cycleLength <= 0)
-                                if (newGrid != null)
-                                {
-                                    newGrid = null;
-                                    break;
-                                }
-                                else
-                                    newGrid = clone;
+                            clone.Dump();
+                            return CalculateCost(clone);
                         }
-                        if (newGrid != null)
-                        {
-                            grid = newGrid;
-                            grid.Dump();
-                        }
+                        if (cycleLength <= 0)
+                            if (newGrid != null)
+                            {
+                                newGrid = null;
+                                break;
+                            }
+                            else
+                                newGrid = clone;
+                    }
+                    if (newGrid != null)
+                    {
+                        grid = newGrid;
+                        grid.Dump();
                     }
                 }
-            }
         }
     }
 
