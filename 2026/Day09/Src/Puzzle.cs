@@ -28,10 +28,9 @@ public class Puzzle(ImmutableList<string> rows)
                     if (grid[row, column] != '.')
                         continue;
                     Grid? newGrid = null;
-                    Grid? clone;
                     foreach (var possibility in GetPossibilities(grid, row, column).Distinct())
                     {
-                        clone = new Grid(grid);
+                        var clone = new Grid(grid);
                         clone[row, column] = possibility;
                         FillDeteministic(clone);
                         var cycleLength = GetCycleLength(clone, row, column);
