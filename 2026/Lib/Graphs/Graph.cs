@@ -43,13 +43,15 @@ public class Graph<TNodeKey, TEdgeWeight>
             return this;
         }
 
+        public Builder AddEdge(TNodeKey nodeKey1, TNodeKey nodeKey2) => AddEdge(nodeKey1, nodeKey2, TEdgeWeight.One);
+
         public Graph<TNodeKey, TEdgeWeight> ToGraph()
         {
             return new Graph<TNodeKey, TEdgeWeight>(_nodes.ToImmutableDictionary());
         }
     }
 
-    public TEdgeWeight CheapestRoute(TNodeKey nodeKey1, TNodeKey nodeKey2)
+    public bool TryGetShortestRoute(TNodeKey nodeKey1, TNodeKey nodeKey2, out TEdgeWeight length)
     {
         var costs = new Dictionary<TNodeKey, TEdgeWeight> { [nodeKey1] = TEdgeWeight.Zero };
         HashSet<TNodeKey> current = [nodeKey1];
@@ -77,7 +79,17 @@ public class Graph<TNodeKey, TEdgeWeight>
             next.Clear();
         }
 
-        return costs[nodeKey2];
+
+        if (costs.TryGetValue(nodeKey2, out var result))
+        {
+            length = result;
+            return true;
+        }
+        else
+        {
+            length = TEdgeWeight.Zero;
+            return false;
+        }
     }
 }
 
