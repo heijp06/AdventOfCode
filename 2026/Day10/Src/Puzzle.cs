@@ -1,4 +1,5 @@
 ﻿using Lib;
+using Lib.TextWriters;
 using System.Collections.Immutable;
 
 namespace Src;
@@ -26,9 +27,12 @@ public class Puzzle(ImmutableList<string> rows)
 
         var result = 1L;
 
+        var writer = new ConsoleAndDebugWriter();
         foreach (var grid in grids)
         {
-            result *= Solve2(grid);
+            var steps = Solve2(grid);
+            writer.WriteLine(steps);
+            result *= steps;
         }
 
         return result;
@@ -40,7 +44,7 @@ public class Puzzle(ImmutableList<string> rows)
             .Find('@')
             .Zip(grid.Find('S'), (position, shelter) => new Robot(position, shelter))]);
         var queue = new PriorityQueue<(int, Group), int>();
-        queue.Enqueue((0, group), group.Cost);
+        queue.Enqueue((0, group), group.MinSteps);
         var seen = new HashSet<Group> { group };
         ImmutableList<(int, int)> directions = [(-1, 0), (1, 0), (0, -1), (0, 1)];
         var minSteps = int.MaxValue;
@@ -48,9 +52,9 @@ public class Puzzle(ImmutableList<string> rows)
         while (queue.Count > 0)
         {
             (var steps, group) = queue.Dequeue();
-            if (steps + group.Cost >= minSteps)
+            if (steps + group.MinSteps >= minSteps)
                 return minSteps;
-            if (group.Cost == 0)
+            if (group.MinSteps == 0)
             {
                 minSteps = Math.Min(minSteps, steps);
                 continue;
@@ -59,11 +63,11 @@ public class Puzzle(ImmutableList<string> rows)
             {
                 var newGroup = group.Move(grid, direction);
                 if (seen.Add(newGroup))
-                    queue.Enqueue((steps + 1, newGroup), newGroup.Cost + steps + 1);
+                    queue.Enqueue((steps + 1, newGroup), newGroup.MinSteps + steps + 1);
             }
         }
 
-        throw new InvalidOperationException();
+        return minSteps;
     }
 
     private long Solve1(Grid grid)

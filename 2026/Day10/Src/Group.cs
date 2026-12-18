@@ -5,7 +5,7 @@ namespace Src;
 
 public sealed record Group(ImmutableList<Robot> Robots)
 {
-    public int Cost => Robots.Max(r => r.Distance);
+    public int MinSteps => Robots.Max(r => r.Distance);
 
     public bool Equals(Group? other)
     {
