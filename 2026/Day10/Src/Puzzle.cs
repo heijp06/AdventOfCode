@@ -47,17 +47,17 @@ public class Puzzle(ImmutableList<string> rows)
 
         while (queue.Count > 0)
         {
-            var (steps, best) = queue.Dequeue();
-            if (steps + best.Cost >= minSteps)
+            (var steps, group) = queue.Dequeue();
+            if (steps + group.Cost >= minSteps)
                 return minSteps;
-            if (best.Cost == 0)
+            if (group.Cost == 0)
             {
                 minSteps = Math.Min(minSteps, steps);
                 continue;
             }
             foreach (var direction in directions)
             {
-                var newGroup = best.Move(grid, direction);
+                var newGroup = group.Move(grid, direction);
                 if (seen.Add(newGroup))
                     queue.Enqueue((steps + 1, newGroup), newGroup.Cost + steps + 1);
             }
