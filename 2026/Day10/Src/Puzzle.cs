@@ -38,7 +38,7 @@ public class Puzzle(ImmutableList<string> rows)
         return result;
     }
 
-    private long Solve2(Grid grid)
+    private static long Solve2(Grid grid)
     {
         var group = new Group([.. grid
             .Find('@')
