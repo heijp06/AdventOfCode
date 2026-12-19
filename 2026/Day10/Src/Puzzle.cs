@@ -1,5 +1,4 @@
 ﻿using Lib;
-using Lib.TextWriters;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 
@@ -23,18 +22,13 @@ public class Puzzle(ImmutableList<string> rows)
 
     public long Part2()
     {
-        // 856400160: Too high.
-        // 839882688: Too high.
         var grids = Parse();
 
         var result = 1L;
 
-        var writer = new ConsoleAndDebugWriter();
         foreach (var grid in grids)
         {
-            var steps = Solve2(grid);
-            writer.WriteLine(steps);
-            result *= steps;
+            result *= Solve2(grid);
         }
 
         return result;
@@ -61,8 +55,6 @@ public class Puzzle(ImmutableList<string> rows)
                 return minSteps;
             if (group.MinSteps == 0)
             {
-                var writer = new ConsoleAndDebugWriter();
-                writer.WriteLine(group.Commands);
                 minSteps = Math.Min(minSteps, steps);
                 continue;
             }
