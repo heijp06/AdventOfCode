@@ -14,20 +14,19 @@ public static class StringExtensions
             var isNegative = false;
             foreach (char c in s)
             {
-                if (c == '-')
-                    isNegative = allowNegative;
                 if (char.IsDigit(c))
                 {
                     number = number * 10 + c - '0';
                     inNumber = true;
+                    continue;
                 }
-                else if (inNumber)
+                if (inNumber)
                 {
                     yield return isNegative ? -number : number;
                     inNumber = false;
-                    isNegative = c == '-';
                     number = 0;
                 }
+                isNegative = allowNegative && c == '-';
             }
             if (inNumber)
             {
