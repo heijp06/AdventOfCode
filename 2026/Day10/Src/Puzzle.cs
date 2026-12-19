@@ -1,0 +1,128 @@
+﻿using Lib;
+using System.Collections.Immutable;
+
+namespace Src;
+
+public class Puzzle(ImmutableList<string> rows)
+{
+    public long Part1()
+    {
+        var grids = Parse();
+
+        var result = 1L;
+
+        foreach (var grid in grids)
+        {
+            result *= Solve1(grid);
+        }
+
+        return result;
+    }
+
+    public long Part2()
+    {
+        var grids = Parse();
+
+        var result = 1L;
+
+        foreach (var grid in grids)
+        {
+            result *= Solve2(grid);
+        }
+
+        return result;
+    }
+
+    private static long Solve2(Grid grid)
+    {
+        ImmutableList<Robot> robots = [.. grid
+            .Find('@')
+            .Zip(grid.Find('S'), (position, shelter) => new Robot(position, shelter))];
+        var lookup = grid.GetDistances([.. robots.Select(r => r.Shelter)]);
+        var group = new Group(robots, lookup, string.Empty);
+        var queue = new PriorityQueue<(int, Group), int>();
+        queue.Enqueue((0, group), group.MinSteps);
+        var seen = new Dictionary<Group, long> { { group, 0 } };
+        ImmutableList<((int, int), char)> directions =
+            [((-1, 0), 'U'), ((0, 1), 'R'), ((1, 0), 'D'), ((0, -1), 'L')];
+        var minSteps = int.MaxValue;
+
+        while (queue.Count > 0)
+        {
+            (var steps, group) = queue.Dequeue();
+            if (steps + group.MinSteps >= minSteps)
+                return minSteps;
+            if (group.MinSteps == 0)
+            {
+                minSteps = Math.Min(minSteps, steps);
+                continue;
+            }
+            foreach (var (direction, command) in directions)
+            {
+                var newGroup = group.Move(grid, direction, command);
+                if (!seen.TryGetValue(newGroup, out var otherSteps) || otherSteps > steps + 1)
+                {
+                    queue.Enqueue((steps + 1, newGroup), newGroup.MinSteps + steps + 1);
+                    seen[newGroup] = steps + 1;
+                }
+            }
+        }
+
+        return minSteps;
+    }
+
+    private long Solve1(Grid grid)
+    {
+        return grid.Find('@').Sum(r => Solve1(grid, r.Item1, r.Item2));
+    }
+
+    private long Solve1(Grid grid, int row, int column)
+    {
+        var current = ImmutableList.Create((row, column));
+        ImmutableList<(int, int)> directions = [(-1, 0), (1, 0), (0, -1), (0, 1)];
+
+        var steps = new int[grid.Height, grid.Width];
+        steps[row, column] = 1;
+
+        while (true)
+        {
+            var next = ImmutableList<(int, int)>.Empty;
+            foreach (var (row1, column1) in current)
+            {
+                var s = steps[row1, column1];
+                foreach (var (dRow, dColumn) in directions)
+                {
+                    var (row2, column2) = (row1 + dRow, column1 + dColumn);
+                    var tile = grid[(row2, column2)];
+                    if (tile == 'S')
+                        return s;
+                    if (steps[row2, column2] > 0 || tile == '#')
+                        continue;
+                    next = next.Add((row2, column2));
+                    steps[row2, column2] = s + 1;
+                }
+            }
+            current = next;
+        }
+    }
+
+    private ImmutableList<Grid> Parse()
+    {
+        var grids = ImmutableList<Grid>.Empty;
+        var start = 0;
+
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (string.IsNullOrWhiteSpace(rows[i]))
+            {
+                grids = grids.Add(new Grid(rows.GetRange(start, i - start)));
+                start = i + 1;
+            }
+        }
+
+        grids = grids.Add(new Grid(rows.GetRange(start, rows.Count - start)));
+
+        return grids;
+    }
+
+}
