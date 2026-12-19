@@ -23,6 +23,7 @@ public class Puzzle(ImmutableList<string> rows)
     public long Part2()
     {
         // 856400160: Too high.
+        // 839882688: Too high.
         var grids = Parse();
 
         var result = 1L;
