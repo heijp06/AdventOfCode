@@ -2,27 +2,37 @@
 
 public static class StringExtensions
 {
-    public static IEnumerable<int> Ints(this string s)
+    extension(string s)
     {
-        var number = 0;
-        var inNumber = false;
-        foreach (char c in s)
+        public IEnumerable<int> Ints(bool allowNegative = false) =>
+            s.Longs(allowNegative).Select(number => (int)number);
+
+        public IEnumerable<long> Longs(bool allowNegative = false)
         {
-            if (char.IsDigit(c))
+            var number = 0L;
+            var inNumber = false;
+            var isNegative = false;
+            foreach (char c in s)
             {
-                number = number * 10 + c - '0';
-                inNumber = true;
+                if (c == '-')
+                    isNegative = allowNegative;
+                if (char.IsDigit(c))
+                {
+                    number = number * 10 + c - '0';
+                    inNumber = true;
+                }
+                else if (inNumber)
+                {
+                    yield return isNegative ? -number : number;
+                    inNumber = false;
+                    isNegative = c == '-';
+                    number = 0;
+                }
             }
-            else if (inNumber)
+            if (inNumber)
             {
-                yield return number;
-                inNumber = false;
-                number = 0;
+                yield return isNegative ? -number : number;
             }
-        }
-        if (inNumber)
-        {
-            yield return number;
         }
     }
 }
