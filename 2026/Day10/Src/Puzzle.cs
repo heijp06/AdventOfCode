@@ -49,7 +49,7 @@ public class Puzzle(ImmutableList<string> rows)
         var group = new Group(robots, lookup, string.Empty);
         var queue = new PriorityQueue<(int, Group), int>();
         queue.Enqueue((0, group), group.MinSteps);
-        var seen = new HashSet<Group>(new GroupComparer()) { group };
+        var seen = new Dictionary<Group, long>(new GroupComparer()) { { group, 0 } };
         ImmutableList<((int, int), char)> directions =
             [((-1, 0), 'U'), ((0, 1), 'R'), ((1, 0), 'D'), ((0, -1), 'L')];
         var minSteps = int.MaxValue;
@@ -69,8 +69,11 @@ public class Puzzle(ImmutableList<string> rows)
             foreach (var (direction, command) in directions)
             {
                 var newGroup = group.Move(grid, direction, command);
-                if (seen.Add(newGroup))
+                if (!seen.TryGetValue(newGroup, out var otherSteps) || otherSteps > steps + 1)
+                {
                     queue.Enqueue((steps + 1, newGroup), newGroup.MinSteps + steps + 1);
+                    seen[newGroup] = steps + 1;
+                }
             }
         }
 

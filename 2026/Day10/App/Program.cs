@@ -1,4 +1,5 @@
-﻿using Src;
+﻿using Lib;
+using Src;
 using System.Collections.Immutable;
 using System.Diagnostics;
 
@@ -27,8 +28,8 @@ internal static class Program
             "#.........#....S#.......#......S#.......#......S#",
             "#################################################",
         ];
-        //var puzzle = new Puzzle(Input.Rows());
-        var puzzle = new Puzzle(rows);
+        var puzzle = new Puzzle(Input.Rows());
+        //var puzzle = new Puzzle(rows);
 
         DoPart(1, puzzle.Part1);
         DoPart(2, puzzle.Part2);
