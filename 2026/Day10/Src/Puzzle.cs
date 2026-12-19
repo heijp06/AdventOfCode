@@ -44,11 +44,12 @@ public class Puzzle(ImmutableList<string> rows)
             .Find('@')
             .Zip(grid.Find('S'), (position, shelter) => new Robot(position, shelter))];
         var lookup = grid.GetDistances([.. robots.Select(r => r.Shelter)]);
-        var group = new Group(robots, lookup);
+        var group = new Group(robots, lookup, string.Empty);
         var queue = new PriorityQueue<(int, Group), int>();
         queue.Enqueue((0, group), group.MinSteps);
         var seen = new HashSet<Group> { group };
-        ImmutableList<(int, int)> directions = [(-1, 0), (0, 1), (1, 0), (0, -1)];
+        ImmutableList<((int, int), char)> directions =
+            [((-1, 0), 'U'), ((0, 1), 'R'), ((1, 0), 'D'), ((0, -1), 'L')];
         var minSteps = int.MaxValue;
 
         while (queue.Count > 0)
@@ -61,9 +62,9 @@ public class Puzzle(ImmutableList<string> rows)
                 minSteps = Math.Min(minSteps, steps);
                 continue;
             }
-            foreach (var direction in directions)
+            foreach (var (direction, command) in directions)
             {
-                var newGroup = group.Move(grid, direction);
+                var newGroup = group.Move(grid, direction, command);
                 if (seen.Add(newGroup))
                     queue.Enqueue((steps + 1, newGroup), newGroup.MinSteps + steps + 1);
             }
