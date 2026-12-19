@@ -40,13 +40,15 @@ public class Puzzle(ImmutableList<string> rows)
 
     private static long Solve2(Grid grid)
     {
-        var group = new Group([.. grid
+        ImmutableList<Robot> robots = [.. grid
             .Find('@')
-            .Zip(grid.Find('S'), (position, shelter) => new Robot(position, shelter))]);
+            .Zip(grid.Find('S'), (position, shelter) => new Robot(position, shelter))];
+        var lookup = grid.GetDistances([.. robots.Select(r => r.Shelter)]);
+        var group = new Group(robots, lookup);
         var queue = new PriorityQueue<(int, Group), int>();
         queue.Enqueue((0, group), group.MinSteps);
         var seen = new HashSet<Group> { group };
-        ImmutableList<(int, int)> directions = [(-1, 0), (1, 0), (0, -1), (0, 1)];
+        ImmutableList<(int, int)> directions = [(-1, 0), (0, 1), (1, 0), (0, -1)];
         var minSteps = int.MaxValue;
 
         while (queue.Count > 0)

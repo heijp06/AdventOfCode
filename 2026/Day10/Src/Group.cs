@@ -3,9 +3,9 @@ using System.Collections.Immutable;
 
 namespace Src;
 
-public sealed record Group(ImmutableList<Robot> Robots)
+public sealed record Group(ImmutableList<Robot> Robots, int[,] Lookup)
 {
-    public int MinSteps => Robots.Max(r => r.Distance);
+    public int MinSteps => Robots.Max(r => Lookup[r.Position.Row, r.Position.Column]);
 
     public bool Equals(Group? other)
     {
@@ -18,7 +18,7 @@ public sealed record Group(ImmutableList<Robot> Robots)
         Robots.Aggregate(0, (acc, r) => HashCode.Combine(acc, r.GetHashCode()));
 
     public Group Move(Grid grid, (int, int) direction) =>
-        new([.. Robots.Select(robot => robot.Move(grid, direction))]);
+        new([.. Robots.Select(robot => robot.Move(grid, direction))], Lookup);
 
     public override string ToString()
     {
