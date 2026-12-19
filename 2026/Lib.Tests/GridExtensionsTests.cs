@@ -69,10 +69,11 @@ internal class GridExtensionsTests
     {
         var grid = new Grid(testCase.Grid);
         ImmutableList<(int, int)> exits = [];
-        for (int row = 0; row < grid.Height; row++)
-            for (int column = 0; column < grid.Width; column++)
-                if (testCase.Distances[row, column] == 0)
-                    exits = exits.Add((row, column));
+        grid.Iterate((row, column) =>
+        {
+            if (testCase.Distances[row, column] == 0)
+                exits = exits.Add((row, column));
+        });
         var actual = grid.GetDistances([.. exits]);
 
         Assert.That(actual, Is.EqualTo(testCase.Distances));
