@@ -1,6 +1,7 @@
 ﻿using Lib;
 using Lib.TextWriters;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Src;
 
@@ -48,7 +49,7 @@ public class Puzzle(ImmutableList<string> rows)
         var group = new Group(robots, lookup, string.Empty);
         var queue = new PriorityQueue<(int, Group), int>();
         queue.Enqueue((0, group), group.MinSteps);
-        var seen = new HashSet<Group> { group };
+        var seen = new HashSet<Group>(new GroupComparer()) { group };
         ImmutableList<((int, int), char)> directions =
             [((-1, 0), 'U'), ((0, 1), 'R'), ((1, 0), 'D'), ((0, -1), 'L')];
         var minSteps = int.MaxValue;
@@ -126,5 +127,26 @@ public class Puzzle(ImmutableList<string> rows)
         grids = grids.Add(new Grid(rows.GetRange(start, rows.Count - start)));
 
         return grids;
+    }
+
+    private class GroupComparer : IEqualityComparer<Group>
+    {
+        public bool Equals(Group? x, Group? y)
+        {
+            if (ReferenceEquals(x, y)) return true;
+            if (x == null || y == null) return false;
+            return x.Robots.Select(r => r.Position).Order()
+                .Zip(y.Robots.Select(r => r.Position).Order())
+                .All(tuple => tuple.First == tuple.Second);
+        }
+
+        public int GetHashCode([DisallowNull] Group group)
+        {
+            return group.Robots
+                .Select(r => r.Position)
+                .Order()
+                .Select(r => r.GetHashCode())
+                .Aggregate(HashCode.Combine);
+        }
     }
 }
