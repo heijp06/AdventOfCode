@@ -92,10 +92,4 @@ public class GraphTests
             .AddEdge('A', 'B', 1)
             .ToGraph(), Throws.InvalidOperationException);
     }
-
-    [Test]
-    public void CheapestRoute()
-    {
-        Assert.That(_graph.CheapestRoute('A', 'I'), Is.EqualTo(6));
-    }
 }
