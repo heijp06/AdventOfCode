@@ -61,6 +61,8 @@ public class Puzzle(ImmutableList<string> rows)
                 return minSteps;
             if (group.MinSteps == 0)
             {
+                var writer = new ConsoleAndDebugWriter();
+                writer.WriteLine(group.Commands);
                 minSteps = Math.Min(minSteps, steps);
                 continue;
             }
