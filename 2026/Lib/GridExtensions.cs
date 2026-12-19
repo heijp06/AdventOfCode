@@ -16,7 +16,7 @@ public static class GridExtensions
         HashSet<(int, int)> current = [.. exits];
         HashSet<(int, int)> next = [];
         ImmutableList<(int, int)> directions = [(-1, 0), (0, 1), (1, 0), (0, -1)];
-        var distances = new int[grid.Width, grid.Height];
+        var distances = new int[grid.Height, grid.Width];
         grid.Iterate((row, column) => distances[row, column] = -1);
         foreach (var (r, c) in exits)
             distances[r, c] = 0;
