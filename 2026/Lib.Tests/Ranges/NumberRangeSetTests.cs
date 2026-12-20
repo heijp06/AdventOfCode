@@ -64,4 +64,52 @@ internal class NumberRangeSetTests
 
         Assert.That(actual, Is.EqualTo(expected));
     }
+
+    [Test]
+    public void RemoveSmallerOrEqual()
+    {
+        //                 (70, 80)
+        //               /         \
+        //      (30, 40)             (110, 120)
+        //     /        \           /          \
+        // (10, 20)    (50, 60) (90, 100)    (130, 140)
+        var rangeSet = NumberRangeSet
+            .Empty
+            .Add((70, 80))
+            .Add((30, 40))
+            .Add((10, 20))
+            .Add((50, 60))
+            .Add((110, 120))
+            .Add((90, 100))
+            .Add((130, 140));
+
+        ImmutableList<NumberRange> expected = [(75, 80), (90, 100), (110, 120), (130, 140)];
+        var actual = rangeSet.RemoveSmallerOrEqual(74);
+
+        Assert.That(actual, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void RemoveGreaterOrEqual()
+    {
+        //                 (70, 80)
+        //               /         \
+        //      (30, 40)             (110, 120)
+        //     /        \           /          \
+        // (10, 20)    (50, 60) (90, 100)    (130, 140)
+        var rangeSet = NumberRangeSet
+            .Empty
+            .Add((70, 80))
+            .Add((30, 40))
+            .Add((10, 20))
+            .Add((50, 60))
+            .Add((110, 120))
+            .Add((90, 100))
+            .Add((130, 140));
+
+        ImmutableList<NumberRange> expected = [(10, 20), (30, 40), (50, 60), (70, 75)];
+        NumberRangeSet actual = rangeSet.RemoveGreaterOrEqual(76);
+
+        Assert.That(actual, Is.EqualTo(expected));
+    }
 }
