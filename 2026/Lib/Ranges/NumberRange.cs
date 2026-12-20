@@ -42,7 +42,7 @@ public abstract class NumberRange
 
         public override bool Equals(object? obj)
         {
-            if (obj is not NumberRange other) return false;
+            if (obj is not NumberRangeImp other) return false;
             if (ReferenceEquals(this, other)) return true;
             return Start == other.Start && End == other.End;
         }
