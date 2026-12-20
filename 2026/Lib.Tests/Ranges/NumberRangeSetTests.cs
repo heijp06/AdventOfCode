@@ -6,6 +6,27 @@ namespace Lib.Tests.Ranges;
 [TestFixture]
 internal class NumberRangeSetTests
 {
+    private NumberRangeSet _rangeSet;
+
+    [SetUp]
+    public void SetUp()
+    {
+        //                 (70, 80)
+        //               /         \
+        //      (30, 40)             (110, 120)
+        //     /        \           /          \
+        // (10, 20)    (50, 60) (90, 100)    (130, 140)
+        _rangeSet = NumberRangeSet
+            .Empty
+            .Add((70, 80))
+            .Add((30, 40))
+            .Add((10, 20))
+            .Add((50, 60))
+            .Add((110, 120))
+            .Add((90, 100))
+            .Add((130, 140));
+    }
+
     private static readonly ImmutableList<(NumberRange, ImmutableList<NumberRange>)> AddNumberRangeCases =
         [
             ((0, 8), [(0, 8), (10, 20)]),
@@ -68,23 +89,8 @@ internal class NumberRangeSetTests
     [Test]
     public void RemoveSmallerOrEqual()
     {
-        //                 (70, 80)
-        //               /         \
-        //      (30, 40)             (110, 120)
-        //     /        \           /          \
-        // (10, 20)    (50, 60) (90, 100)    (130, 140)
-        var rangeSet = NumberRangeSet
-            .Empty
-            .Add((70, 80))
-            .Add((30, 40))
-            .Add((10, 20))
-            .Add((50, 60))
-            .Add((110, 120))
-            .Add((90, 100))
-            .Add((130, 140));
-
         ImmutableList<NumberRange> expected = [(75, 80), (90, 100), (110, 120), (130, 140)];
-        var actual = rangeSet.RemoveSmallerOrEqual(74);
+        var actual = _rangeSet.RemoveSmallerOrEqual(74);
 
         Assert.That(actual, Is.EqualTo(expected));
     }
@@ -92,24 +98,63 @@ internal class NumberRangeSetTests
     [Test]
     public void RemoveGreaterOrEqual()
     {
-        //                 (70, 80)
-        //               /         \
-        //      (30, 40)             (110, 120)
-        //     /        \           /          \
-        // (10, 20)    (50, 60) (90, 100)    (130, 140)
-        var rangeSet = NumberRangeSet
-            .Empty
-            .Add((70, 80))
-            .Add((30, 40))
-            .Add((10, 20))
-            .Add((50, 60))
-            .Add((110, 120))
-            .Add((90, 100))
-            .Add((130, 140));
-
         ImmutableList<NumberRange> expected = [(10, 20), (30, 40), (50, 60), (70, 75)];
-        NumberRangeSet actual = rangeSet.RemoveGreaterOrEqual(76);
+        NumberRangeSet actual = _rangeSet.RemoveGreaterOrEqual(76);
 
         Assert.That(actual, Is.EqualTo(expected));
+    }
+
+    private static readonly ImmutableList<(long, ImmutableList<NumberRange>, ImmutableList<NumberRange>)>
+        SplitBeforeCases =
+            [
+                (30, [(10, 20)], [(30, 40), (50, 60), (70, 80), (90, 100), (110, 120), (130, 140)]),
+                (36, [(10, 20), (30, 35)], [(36, 40), (50, 60), (70, 80), (90, 100), (110, 120), (130, 140)]),
+                (41, [(10, 20), (30, 40)], [(50, 60), (70, 80), (90, 100), (110, 120), (130, 140)]),
+                (70, [(10, 20), (30, 40), (50, 60)], [(70, 80), (90, 100), (110, 120), (130, 140)]),
+                (76, [(10, 20), (30, 40), (50, 60), (70, 75)], [(76, 80), (90, 100), (110, 120), (130, 140)]),
+                (81, [(10, 20), (30, 40), (50, 60), (70, 80)], [(90, 100), (110, 120), (130, 140)]),
+                (110, [(10, 20), (30, 40), (50, 60), (70, 80), (90, 100)], [(110, 120), (130, 140)]),
+                (116, [(10, 20), (30, 40), (50, 60), (70, 80), (90, 100), (110, 115)], [(116, 120), (130, 140)]),
+                (121, [(10, 20), (30, 40), (50, 60), (70, 80), (90, 100), (110, 120)], [(130, 140)]),
+            ];
+
+    [TestCaseSource(nameof(SplitBeforeCases))]
+    public void SplitBefore((long, ImmutableList<NumberRange>, ImmutableList<NumberRange>) testCase)
+    {
+        var (where, expectedLeft, expectedRight) = testCase;
+        var (left, right) = _rangeSet.SplitBefore(where);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(left, Is.EqualTo(expectedLeft));
+            Assert.That(right, Is.EqualTo(expectedRight));
+        }
+    }
+
+    private static readonly ImmutableList<(long, ImmutableList<NumberRange>, ImmutableList<NumberRange>)>
+        SplitAfterCases =
+            [
+                (69, [(10, 20), (30, 40), (50, 60)], [(70, 80), (90, 100), (110, 120), (130, 140)]),
+                (35, [(10, 20), (30, 35)], [(36, 40), (50, 60), (70, 80), (90, 100), (110, 120), (130, 140)]),
+                (40, [(10, 20), (30, 40)], [(50, 60), (70, 80), (90, 100), (110, 120), (130, 140)]),
+                (69, [(10, 20), (30, 40), (50, 60)], [(70, 80), (90, 100), (110, 120), (130, 140)]),
+                (75, [(10, 20), (30, 40), (50, 60), (70, 75)], [(76, 80), (90, 100), (110, 120), (130, 140)]),
+                (80, [(10, 20), (30, 40), (50, 60), (70, 80)], [(90, 100), (110, 120), (130, 140)]),
+                (109, [(10, 20), (30, 40), (50, 60), (70, 80), (90, 100)], [(110, 120), (130, 140)]),
+                (115, [(10, 20), (30, 40), (50, 60), (70, 80), (90, 100), (110, 115)], [(116, 120), (130, 140)]),
+                (120, [(10, 20), (30, 40), (50, 60), (70, 80), (90, 100), (110, 120)], [(130, 140)]),
+            ];
+
+    [TestCaseSource(nameof(SplitAfterCases))]
+    public void SplitAfter((long, ImmutableList<NumberRange>, ImmutableList<NumberRange>) testCase)
+    {
+        var (where, expectedLeft, expectedRight) = testCase;
+        var (left, right) = _rangeSet.SplitAfter(where);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(left, Is.EqualTo(expectedLeft));
+            Assert.That(right, Is.EqualTo(expectedRight));
+        }
     }
 }

@@ -12,9 +12,10 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         public override NumberRangeSet Add(NumberRange range) => new RangeSetNode(Empty, range, Empty);
         protected override long FindStartOfRangeContaining(long start) => start;
         protected override long FindEndOfRangeContaining(long end) => end;
-        public override NumberRangeSet RemoveSmallerOrEqual(long number) => this;
-        public override NumberRangeSet RemoveGreaterOrEqual(long number) => this;
+        public override NumberRangeSet RemoveSmallerOrEqual(long number) => Empty;
+        public override NumberRangeSet RemoveGreaterOrEqual(long number) => Empty;
         public override IEnumerator<NumberRange> GetEnumerator() { yield break; }
+        public override (NumberRangeSet left, NumberRangeSet right) SplitBefore(long where) => (Empty, Empty);
     }
 
     private class RangeSetNode : NumberRangeSet
@@ -76,6 +77,22 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
                 ? _left
                 : _left.Add(NumberRange.FromPair(_range.Start, number - 1));
         }
+        public override (NumberRangeSet left, NumberRangeSet right) SplitBefore(long where)
+        {
+            if (where == _range.Start)
+                return (_left, _right.Add(_range));
+            if (where == _range.End + 1)
+                return (_left.Add(_range), _right);
+            if (where > _range.Start && where <= _range.End)
+                return (_left.Add((_range.Start, where - 1)), _right.Add((where, _range.End)));
+            if (where < _range.Start)
+            {
+                var (leftLeft, leftRight) = _left.SplitBefore(where);
+                return (leftLeft, new RangeSetNode(leftRight, _range, _right));
+            }
+            var (rightLeft, rightRight) = _right.SplitBefore(where);
+            return (new RangeSetNode(_left, _range, rightLeft), rightRight);
+        }
 
         public override IEnumerator<NumberRange> GetEnumerator()
         {
@@ -98,6 +115,8 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
     protected abstract long FindEndOfRangeContaining(long end);
     public abstract NumberRangeSet RemoveSmallerOrEqual(long number);
     public abstract NumberRangeSet RemoveGreaterOrEqual(long number);
+    public abstract (NumberRangeSet left, NumberRangeSet right) SplitBefore(long where);
+    public (NumberRangeSet left, NumberRangeSet right) SplitAfter(long where) => SplitBefore(where + 1);
 
     public abstract IEnumerator<NumberRange> GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
