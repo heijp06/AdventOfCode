@@ -157,4 +157,12 @@ internal class NumberRangeSetTests
             Assert.That(right, Is.EqualTo(expectedRight));
         }
     }
+
+    [Test]
+    public void Offset()
+    {
+        ImmutableList<NumberRange> expected =
+            [(13, 23), (33, 43), (53, 63), (73, 83), (93, 103), (113, 123), (133, 143)];
+        Assert.That(_rangeSet.Offset(3), Is.EqualTo(expected));
+    }
 }

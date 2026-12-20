@@ -16,6 +16,8 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         public override NumberRangeSet RemoveGreaterOrEqual(long number) => Empty;
         public override IEnumerator<NumberRange> GetEnumerator() { yield break; }
         public override (NumberRangeSet left, NumberRangeSet right) SplitBefore(long where) => (Empty, Empty);
+        public override NumberRangeSet Offset(long offset) => Empty;
+
     }
 
     private class RangeSetNode : NumberRangeSet
@@ -93,6 +95,8 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
             var (rightLeft, rightRight) = _right.SplitBefore(where);
             return (new RangeSetNode(_left, _range, rightLeft), rightRight);
         }
+        public override NumberRangeSet Offset(long offset) =>
+            new RangeSetNode(_left.Offset(offset), _range.Offset(offset), _right.Offset(offset));
 
         public override IEnumerator<NumberRange> GetEnumerator()
         {
@@ -117,6 +121,7 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
     public abstract NumberRangeSet RemoveGreaterOrEqual(long number);
     public abstract (NumberRangeSet left, NumberRangeSet right) SplitBefore(long where);
     public (NumberRangeSet left, NumberRangeSet right) SplitAfter(long where) => SplitBefore(where + 1);
+    public abstract NumberRangeSet Offset(long offset);
 
     public abstract IEnumerator<NumberRange> GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
