@@ -165,4 +165,12 @@ internal class NumberRangeSetTests
             [(13, 23), (33, 43), (53, 63), (73, 83), (93, 103), (113, 123), (133, 143)];
         Assert.That(_rangeSet.Offset(3), Is.EqualTo(expected));
     }
+
+    [Test]
+    public void Negate()
+    {
+        ImmutableList<NumberRange> expected =
+            [(-140, -130), (-120, -110), (-100, -90), (-80, -70), (-60, -50), (-40, -30), (-20, -10)];
+        Assert.That(_rangeSet.Negate(), Is.EqualTo(expected));
+    }
 }
