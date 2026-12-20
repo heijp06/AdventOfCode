@@ -35,17 +35,17 @@ internal class NumberRangeTests
         Assert.That(() => NumberRange.FromPair(5, -5), Throws.ArgumentException);
     }
 
-    private static readonly ImmutableList<(long, ImmutableList<NumberRange>)> SplitBeforeCases =
+    private static readonly ImmutableList<(long, (NumberRange, NumberRange))> SplitBeforeCases =
         [
-            (0, [(0, 10)]),
-            (1, [0, (1, 10)]),
-            (5, [(0, 4), (5, 10)]),
-            (10, [(0, 9), 10]),
-            (11, [(0, 10)]),
+            (0, (NumberRange.Empty, (0, 10))),
+            (1, (0, (1, 10))),
+            (5, ((0, 4), (5, 10))),
+            (10, ((0, 9), 10)),
+            (11, ((0, 10), NumberRange.Empty)),
         ];
 
     [TestCaseSource(nameof(SplitBeforeCases))]
-    public void SplitBefore((long, ImmutableList<NumberRange>) testCase)
+    public void SplitBefore((long, (NumberRange, NumberRange)) testCase)
     {
         var (where, expected) = testCase;
         var actual = NumberRange.FromPair(0, 10).SplitBefore(where);
@@ -53,17 +53,17 @@ internal class NumberRangeTests
         Assert.That(actual, Is.EqualTo(expected));
     }
 
-    private static readonly ImmutableList<(long, ImmutableList<NumberRange>)> SplitAfterCases =
+    private static readonly ImmutableList<(long, (NumberRange, NumberRange))> SplitAfterCases =
         [
-            (-1, [(0, 10)]),
-            (0, [0, (1, 10)]),
-            (4, [(0, 4), (5, 10)]),
-            (9, [(0, 9), 10]),
-            (10, [(0, 10)])
+            (-1, (NumberRange.Empty, (0, 10))),
+            (0, (0, (1, 10))),
+            (4, ((0, 4), (5, 10))),
+            (9, ((0, 9), 10)),
+            (10, ((0, 10), NumberRange.Empty))
         ];
 
     [TestCaseSource(nameof(SplitAfterCases))]
-    public void SplitAfter((long, ImmutableList<NumberRange>) testCase)
+    public void SplitAfter((long, (NumberRange, NumberRange)) testCase)
     {
         var (where, expected) = testCase;
         var actual = NumberRange.FromPair(0, 10).SplitAfter(where);
