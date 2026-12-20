@@ -1,4 +1,5 @@
 ﻿using Lib;
+using Lib.Ranges;
 using System.Collections.Immutable;
 
 namespace Src;
@@ -14,6 +15,9 @@ public class Puzzle(ImmutableList<string> rows)
 
     public int Part2()
     {
+        var range = NumberRange.FromNumber(2026);
+        var rangeSet = NumberRangeSet.Empty.Add(range);
+
         return -1;
     }
 
