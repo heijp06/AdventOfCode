@@ -9,7 +9,8 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
 {
     private class EmptyRangeSet : NumberRangeSet
     {
-        public override NumberRangeSet Add(NumberRange range) => new RangeSetNode(Empty, range, Empty);
+        public override NumberRangeSet Add(NumberRange range) =>
+            range == NumberRange.Empty ? Empty : new RangeSetNode(Empty, range, Empty);
         protected override long FindStartOfRangeContaining(long start) => start;
         protected override long FindEndOfRangeContaining(long end) => end;
         public override NumberRangeSet RemoveSmallerOrEqual(long number) => Empty;
@@ -20,6 +21,8 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         public override NumberRangeSet Negate() => Empty;
         public override NumberRange First() => NumberRange.Empty;
         public override NumberRange Last() => NumberRange.Empty;
+        public override NumberRangeSet Append(NumberRangeSet rangeSet) => rangeSet;
+        public override NumberRangeSet Remove(NumberRange range) => Empty;
     }
 
     private class RangeSetNode : NumberRangeSet
@@ -30,6 +33,8 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
 
         public RangeSetNode(NumberRangeSet left, NumberRange range, NumberRangeSet right)
         {
+            if (range == NumberRange.Empty)
+                throw new InvalidOperationException();
             _left = left;
             _range = range;
             _right = right;
@@ -37,8 +42,12 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
 
         public override NumberRangeSet Add(NumberRange range)
         {
-            if (range.End < _range.Start - 1) return new RangeSetNode(_left.Add(range), _range, _right);
-            if (range.Start > _range.End + 1) return new RangeSetNode(_left, _range, _right.Add(range));
+            if (range == NumberRange.Empty)
+                return this;
+            if (range.End < _range.Start - 1)
+                return new RangeSetNode(_left.Add(range), _range, _right);
+            if (range.Start > _range.End + 1)
+                return new RangeSetNode(_left, _range, _right.Add(range));
             var startOfRange = range.Start < _range.Start
                 ? _left.FindStartOfRangeContaining(range.Start)
                 : _range.Start;
@@ -51,14 +60,18 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         }
         protected override long FindStartOfRangeContaining(long start)
         {
-            if (start > _range.End + 1) return start;
-            if (start >= _range.Start) return _range.Start;
+            if (start > _range.End + 1)
+                return start;
+            if (start >= _range.Start)
+                return _range.Start;
             return _left.FindStartOfRangeContaining(start);
         }
         protected override long FindEndOfRangeContaining(long end)
         {
-            if (end < _range.Start - 1) return end;
-            if (end <= _range.End) return _range.End;
+            if (end < _range.Start - 1)
+                return end;
+            if (end <= _range.End)
+                return _range.End;
             return _right.FindEndOfRangeContaining(end);
         }
         public override NumberRangeSet RemoveSmallerOrEqual(long number)
@@ -103,6 +116,62 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
             new RangeSetNode(_right.Negate(), _range.Negate(), _left.Negate());
         public override NumberRange First() => _left == Empty ? _range : _left.First();
         public override NumberRange Last() => _right == Empty ? _range : _right.Last();
+        public override NumberRangeSet Append(NumberRangeSet rangeSet)
+        {
+            if (rangeSet == Empty)
+                return this;
+            if (rangeSet is not RangeSetNode right)
+                throw new NotSupportedException();
+
+            throw new NotImplementedException();
+        }
+        public override NumberRangeSet Remove(NumberRange range)
+        {
+            if (range == NumberRange.Empty)
+                return this;
+            var newLeft = range.Start < _range.Start ? _left.Remove(range) : _left;
+            var newRight = range.End > _range.End ? _right.Remove(range) : _right;
+            if (range.End < _range.Start)
+                return _left == newLeft ? this : new RangeSetNode(newLeft, _range, _right);
+            if (range.Start > _range.End)
+                return _right == newRight ? this : new RangeSetNode(_left, _range, newRight);
+
+            var (leftRange, _) = _range.SplitBefore(range.Start);
+            var (_, rightRange) = _range.SplitAfter(range.End);
+
+            NumberRangeSet newNode;
+            if (newLeft == Empty)
+                newNode = newRight;
+            else
+                if (newRight == Empty)
+                    newNode = newLeft;
+                else
+                {
+                    var leftLast = newLeft.Last();
+                    newLeft = newLeft.Remove(leftLast);
+                    newNode = new RangeSetNode(newLeft, leftLast, newRight);
+                }
+
+            return newNode.Add(leftRange).Add(rightRange);
+            //if (leftRange == NumberRange.Empty && rightRange == NumberRange.Empty)
+            //{
+            //    if (newLeft == Empty)
+            //        return newRight == Empty ? Empty : newRight;
+            //    if (newRight == Empty)
+            //        return newLeft;
+            //    var leftLast = newLeft.Last();
+            //    newLeft = newLeft.Remove(leftLast);
+            //    return new RangeSetNode(newLeft, leftLast, newRight);
+            //}
+
+            //if (leftRange != NumberRange.Empty && rightRange != NumberRange.Empty)
+            //{
+            //    if (newLeft == Empty)
+            //        return newRight == Empty
+            //            ? new RangeSetNode(new RangeSetNode(Empty, leftRange, Empty), rightRange, Empty)
+            //            : 
+
+        }
 
         public override IEnumerator<NumberRange> GetEnumerator()
         {
@@ -131,6 +200,8 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
     public abstract NumberRangeSet Negate();
     public abstract NumberRange First();
     public abstract NumberRange Last();
+    public abstract NumberRangeSet Append(NumberRangeSet rangeSet);
+    public abstract NumberRangeSet Remove(NumberRange range);
 
     public abstract IEnumerator<NumberRange> GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
