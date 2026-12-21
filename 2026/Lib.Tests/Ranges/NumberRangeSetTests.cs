@@ -66,6 +66,8 @@ internal class NumberRangeSetTests
             ((35, 55), [(10, 20), (30, 60)]),
             ((15, 30), [(10, 40), (50, 60)]),
             ((40, 55), [(10, 20), (30, 60)]),
+            ((21, 29), [(10, 40), (50, 60)]),
+            ((41, 49), [(10, 20), (30, 60)])
         ];
 
     [TestCaseSource(nameof(AddNumberRangeMoreComplexCases))]
