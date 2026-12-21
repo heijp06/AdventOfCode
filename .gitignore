@@ -38,3 +38,4 @@ build/
 out.txt
 obj/
 bin/
+BenchmarkDotNet.Artifacts/
