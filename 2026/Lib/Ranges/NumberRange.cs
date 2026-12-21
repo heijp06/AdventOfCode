@@ -11,6 +11,7 @@ public abstract class NumberRange
     {
         public override long Start => throw new InvalidOperationException();
         public override long End => throw new InvalidOperationException();
+        public override long Length => 0;
         public override bool Equals(object? obj) => ReferenceEquals(Empty, obj);
         public override int GetHashCode() => RuntimeHelpers.GetHashCode(Empty);
         public override NumberRange Negate() => Empty;
@@ -30,6 +31,7 @@ public abstract class NumberRange
 
         public override long Start { get; }
         public override long End { get; }
+        public override long Length => End - Start + 1;
         public override NumberRange Offset(long offset) => new NumberRangeImp(Start + offset, End + offset);
         public override NumberRange Negate() => new NumberRangeImp(-End, -Start);
         public override (NumberRange, NumberRange) SplitBefore(long where)
@@ -58,6 +60,7 @@ public abstract class NumberRange
     public abstract NumberRange Negate();
     public abstract (NumberRange, NumberRange) SplitBefore(long where);
     public (NumberRange, NumberRange) SplitAfter(long where) => SplitBefore(where + 1);
+    public abstract long Length { get; }
     public abstract override bool Equals(object? obj);
     public abstract override int GetHashCode();
     public abstract override string ToString();
