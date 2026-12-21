@@ -61,16 +61,4 @@ internal class Instruction
 
         return left.Append(right);
     }
-
-    ////private Func<(NumberRange Range, NumberRangeSet RangeSet), (NumberRange, NumberRangeSet)> ParseInverse()
-    ////{
-    ////    ImmutableList<long> longs = [.. _description.Longs(true)];
-    ////    var parts = _description.Split(' ');
-    ////    if (longs.Count == 1)
-    ////    {
-    ////        return parts[3] == "+"
-    ////            ? (tuple => (tuple.Range.Offset(-longs[1]), tuple.RangeSet.Offset(-longs[1])))
-    ////            : (tuple => (tuple.Range.Negate().Offset(longs[1]), tuple.RangeSet.Negate().Offset(longs[1])));
-    ////    }
-    ////}
 }
