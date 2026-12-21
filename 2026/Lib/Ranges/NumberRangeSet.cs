@@ -16,7 +16,7 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         protected override long FindEndOfRangeContaining(long end) => end;
         public override NumberRangeSet RemoveSmallerOrEqual(long number) => Empty;
         public override NumberRangeSet RemoveGreaterOrEqual(long number) => Empty;
-        public override (NumberRangeSet left, NumberRangeSet right) SplitBefore(long where) => (Empty, Empty);
+        public override (NumberRangeSet left, NumberRangeSet right) SplitBefore(long number) => (Empty, Empty);
         public override NumberRangeSet Offset(long offset) => Empty;
         public override NumberRangeSet Negate() => Empty;
         public override NumberRange First() => NumberRange.Empty;
@@ -54,13 +54,13 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
             Create(_offset, _inner.RemoveSmallerOrEqual(number - _offset));
         public override NumberRangeSet RemoveGreaterOrEqual(long number) =>
             Create(_offset, _inner.RemoveGreaterOrEqual(number - _offset));
-        public override (NumberRangeSet left, NumberRangeSet right) SplitBefore(long where)
+        public override (NumberRangeSet left, NumberRangeSet right) SplitBefore(long number)
         {
-            var (left, right) = _inner.SplitBefore(where - _offset);
+            var (left, right) = _inner.SplitBefore(number - _offset);
             return (Create(_offset, left), Create(_offset, right));
         }
         public override NumberRangeSet Offset(long offset) => Create(offset + _offset, _inner);
-        public override NumberRangeSet Negate() => Create(-_offset, _inner.Negate());
+        public override NumberRangeSet Negate() => Create(-_offset, NegateRangeSet.Create(_inner));
         public override NumberRange First() => _inner.First().Offset(_offset);
         public override NumberRange Last() => _inner.Last().Offset(_offset);
         public override NumberRangeSet Append(NumberRangeSet rangeSet) =>
@@ -71,6 +71,46 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         {
             foreach (var range in _inner)
                 yield return range.Offset(_offset);
+        }
+    }
+
+    private class NegateRangeSet : NumberRangeSet
+    {
+        private readonly NumberRangeSet _inner;
+
+        private NegateRangeSet(NumberRangeSet inner) => _inner = inner;
+        public static NumberRangeSet Create(NumberRangeSet inner) => inner switch
+        {
+            EmptyRangeSet => Empty,
+            NegateRangeSet innerNegate => innerNegate._inner,
+            _ => new NegateRangeSet(inner),
+        };
+        public override long Height => _inner.Height;
+        public override NumberRangeSet Add(NumberRange range) => Create(_inner.Add(range.Negate()));
+        protected override long FindStartOfRangeContaining(long start) =>
+            -_inner.FindEndOfRangeContaining(-start);
+        protected override long FindEndOfRangeContaining(long end) =>
+            -_inner.FindStartOfRangeContaining(-end);
+        public override NumberRangeSet RemoveSmallerOrEqual(long number) =>
+            Create(_inner.RemoveGreaterOrEqual(-number));
+        public override NumberRangeSet RemoveGreaterOrEqual(long number) =>
+            Create(_inner.RemoveSmallerOrEqual(-number));
+        public override (NumberRangeSet left, NumberRangeSet right) SplitBefore(long number)
+        {
+            var (left, right) = _inner.SplitAfter(-number);
+            return (Create(right), Create(left));
+        }
+        public override NumberRangeSet Offset(long offset) => Create(_inner.Offset(-offset));
+        public override NumberRangeSet Negate() => _inner;
+        public override NumberRange First() => _inner.Last().Negate();
+        public override NumberRange Last() => _inner.First().Negate();
+        public override NumberRangeSet Append(NumberRangeSet rangeSet) =>
+            Create(Create(rangeSet).AppendImp(_inner));
+        public override NumberRangeSet Remove(NumberRange range) => Create(_inner.Remove(range.Negate()));
+        public override IEnumerator<NumberRange> GetEnumerator()
+        {
+            foreach (var range in _inner.Reverse())
+                yield return range.Negate();
         }
     }
 
@@ -143,44 +183,28 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
                 ? _left
                 : _left.Add(NumberRange.FromPair(_range.Start, number - 1));
         }
-        public override (NumberRangeSet left, NumberRangeSet right) SplitBefore(long where)
+        public override (NumberRangeSet left, NumberRangeSet right) SplitBefore(long number)
         {
-            if (where == _range.Start)
+            if (number == _range.Start)
                 return (_left, _right.Add(_range));
-            if (where == _range.End + 1)
+            if (number == _range.End + 1)
                 return (_left.Add(_range), _right);
-            if (where > _range.Start && where <= _range.End)
-                return (_left.Add((_range.Start, where - 1)), _right.Add((where, _range.End)));
-            if (where < _range.Start)
+            if (number > _range.Start && number <= _range.End)
+                return (_left.Add((_range.Start, number - 1)), _right.Add((number, _range.End)));
+            if (number < _range.Start)
             {
-                var (leftLeft, leftRight) = _left.SplitBefore(where);
+                var (leftLeft, leftRight) = _left.SplitBefore(number);
                 return (leftLeft, new RangeSetNode(leftRight, _range, _right));
             }
-            var (rightLeft, rightRight) = _right.SplitBefore(where);
+            var (rightLeft, rightRight) = _right.SplitBefore(number);
             return (new RangeSetNode(_left, _range, rightLeft), rightRight);
         }
         public override NumberRangeSet Offset(long offset) => OffsetRangeSet.Create(offset, this);
-        public override NumberRangeSet Negate() =>
-            new RangeSetNode(_right.Negate(), _range.Negate(), _left.Negate());
+        public override NumberRangeSet Negate() => NegateRangeSet.Create(new RangeSetNode(_left, _range, _right));
         public override NumberRange First() => _left == Empty ? _range : _left.First();
         public override NumberRange Last() => _right == Empty ? _range : _right.Last();
-        public override NumberRangeSet Append(NumberRangeSet rangeSet)
-        {
-            if (rangeSet == Empty)
-                return this;
+        public override NumberRangeSet Append(NumberRangeSet rangeSet) => AppendImp(rangeSet);
 
-            var leftLast = Last();
-            var rightFirst = rangeSet.First();
-
-            if (rightFirst.Start < leftLast.Start || leftLast.End > rightFirst.End)
-                throw new NotSupportedException();
-
-            return leftLast.End < rightFirst.Start - 1
-                ? _random.Next(2) == 0
-                    ? new RangeSetNode(this, rightFirst, rangeSet.Remove(rightFirst))
-                    : new RangeSetNode(Remove(leftLast), leftLast, rangeSet)
-                : new RangeSetNode(Remove(leftLast), (leftLast.Start, rightFirst.End), rangeSet.Remove(rightFirst));
-        }
         public override NumberRangeSet Remove(NumberRange range)
         {
             if (range == NumberRange.Empty)
@@ -236,14 +260,14 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
     public static NumberRangeSet Empty { get; } = new EmptyRangeSet();
     public abstract long Height { get; }
 
-    public (NumberRangeSet left, NumberRangeSet right) SplitAfter(long where) => SplitBefore(where + 1);
+    public (NumberRangeSet left, NumberRangeSet right) SplitAfter(long number) => SplitBefore(number + 1);
 
     public abstract NumberRangeSet Add(NumberRange range);
     protected abstract long FindStartOfRangeContaining(long start);
     protected abstract long FindEndOfRangeContaining(long end);
     public abstract NumberRangeSet RemoveSmallerOrEqual(long number);
     public abstract NumberRangeSet RemoveGreaterOrEqual(long number);
-    public abstract (NumberRangeSet left, NumberRangeSet right) SplitBefore(long where);
+    public abstract (NumberRangeSet left, NumberRangeSet right) SplitBefore(long number);
     public abstract NumberRangeSet Offset(long offset);
     public abstract NumberRangeSet Negate();
     public abstract NumberRange First();
@@ -253,4 +277,22 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
 
     public abstract IEnumerator<NumberRange> GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private NumberRangeSet AppendImp(NumberRangeSet rangeSet)
+    {
+        if (rangeSet == Empty)
+            return this;
+
+        var leftLast = Last();
+        var rightFirst = rangeSet.First();
+
+        if (rightFirst.Start < leftLast.Start || leftLast.End > rightFirst.End)
+            throw new NotSupportedException();
+
+        return leftLast.End < rightFirst.Start - 1
+            ? _random.Next(2) == 0
+                ? new RangeSetNode(this, rightFirst, rangeSet.Remove(rightFirst))
+                : new RangeSetNode(Remove(leftLast), leftLast, rangeSet)
+            : new RangeSetNode(Remove(leftLast), (leftLast.Start, rightFirst.End), rangeSet.Remove(rightFirst));
+    }
 }
