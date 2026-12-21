@@ -26,54 +26,40 @@ internal class Instruction
         return parts[3] == "+" ? acc + longs[0] : longs[0] - acc;
     }
 
-    public (NumberRange, NumberRangeSet) GetInverseValues((NumberRange Range, NumberRangeSet RangeSet) values)
+    public NumberRangeSet GetInverseValues(NumberRangeSet values)
     {
-        // acc = acc + a if acc < b - yes -> acc < a + b, no -> acc >= a + b ==> SplitBefore a + b == sum
-        // acc = acc + a if acc > b - yes -> acc > a + b, no -> acc <= a + b ==> SplitAfter a + b == sum
-        // acc = a - acc if acc < b - yes -> acc > a + b, no -> acc <= a + b ==> SplitAfter a + b == sum
-        // acc = a - acc if acc > b - yes -> acc < a + b, no -> acc >= a + b ==> SplitBefore a + b == sum
-
         ImmutableList<long> longs = [.. _description.Longs(true)];
         var parts = _description.Split(' ');
         var a = longs[0];
+        var transformed = parts[3] == "+" ? values.Offset(-a) : values.Negate().Offset(a);
+
+        // equations without if
         if (longs.Count == 1)
+            return transformed;
+
+        // acc' = acc + a if acc < b: acc' - a < b -> split acc' - a before b take first
+        //                                            split acc' before b take last
+        // acc' = acc + a if acc > b: acc' - a > b -> split acc' - a after b take last
+        //                                            split acc' -> after b take first
+        // acc' = a - acc if acc < b: a - acc' < b -> split a - acc' before b take first
+        //                                            split acc' before b take last
+        // acc' = a - acc if acc > b: a - acc' > b -> split a - acc' after b take last
+        //                                            split acc' after b take first
+        var b = longs[1];
+        NumberRangeSet left;
+        NumberRangeSet right;
+        if (parts[7] == "<")
         {
-            return parts[3] == "+"
-                ? (values.Range.Offset(-a), values.RangeSet.Offset(-a))
-                : (values.Range.Negate().Offset(a), values.RangeSet.Negate().Offset(a));
+            (left, _) = transformed.SplitBefore(b);
+            (_, right) = values.SplitBefore(b);
+        }
+        else
+        {
+            (_, right) = transformed.SplitAfter(b);
+            (left, _) = values.SplitAfter(b);
         }
 
-        var b = longs[1];
-        var sum = a + b;
-        NumberRange range1;
-        NumberRange range2;
-        NumberRangeSet rangeSet1;
-        NumberRangeSet rangeSet2;
-
-        if (parts[3] == "+" && parts[7] == "<" || parts[3] == "-" && parts[7] == ">")
-            ((range1, range2), (rangeSet1, rangeSet2)) =
-                (values.Range.SplitBefore(sum), values.RangeSet.SplitBefore(sum));
-        else
-            ((range1, range2), (rangeSet1, rangeSet2)) =
-                (values.Range.SplitAfter(sum), values.RangeSet.SplitAfter(sum));
-
-        if (parts[3] == "+")
-            if (parts[7] == "<")
-                (range1, rangeSet1) = (range1.Offset(-a), rangeSet1.Offset(-a));
-            else
-                (range2, rangeSet2) = (range2.Offset(-a), rangeSet2.Offset(-a));
-        else
-            if (parts[7] == "<")
-                (range2, rangeSet2) = (range2.Negate().Offset(a), rangeSet2.Negate().Offset(a));
-            else
-                (range1, rangeSet1) = (range1.Negate().Offset(a), rangeSet1.Negate().Offset(a));
-
-        if (range1 == NumberRange.Empty)
-            return (range2, rangeSet2);
-        if (range2 == NumberRange.Empty)
-            return (range1, rangeSet1);
-
-        throw new NotImplementedException();
+        return left.Append(right);
     }
 
     ////private Func<(NumberRange Range, NumberRangeSet RangeSet), (NumberRange, NumberRangeSet)> ParseInverse()

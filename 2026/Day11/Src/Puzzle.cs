@@ -20,7 +20,7 @@ public class Puzzle(ImmutableList<string> rows)
         var v = rows
             .Reverse()
             .Select(row => new Instruction(row))
-            .Aggregate((range, rangeSet), (acc, instruction) => instruction.GetInverseValues(acc));
+            .Aggregate(rangeSet, (acc, instruction) => instruction.GetInverseValues(acc));
 
         return -1;
     }
