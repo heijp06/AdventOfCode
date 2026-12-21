@@ -142,9 +142,6 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
             if (range.Start > _range.End)
                 return _right == newRight ? this : new RangeSetNode(_left, _range, newRight);
 
-            var (leftRange, _) = _range.SplitBefore(range.Start);
-            var (_, rightRange) = _range.SplitAfter(range.End);
-
             NumberRangeSet newNode;
             if (newLeft == Empty)
                 newNode = newRight;
@@ -158,25 +155,10 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
                     newNode = new RangeSetNode(newLeft, leftLast, newRight);
                 }
 
+            var (leftRange, _) = _range.SplitBefore(range.Start);
+            var (_, rightRange) = _range.SplitAfter(range.End);
+
             return newNode.Add(leftRange).Add(rightRange);
-            //if (leftRange == NumberRange.Empty && rightRange == NumberRange.Empty)
-            //{
-            //    if (newLeft == Empty)
-            //        return newRight == Empty ? Empty : newRight;
-            //    if (newRight == Empty)
-            //        return newLeft;
-            //    var leftLast = newLeft.Last();
-            //    newLeft = newLeft.Remove(leftLast);
-            //    return new RangeSetNode(newLeft, leftLast, newRight);
-            //}
-
-            //if (leftRange != NumberRange.Empty && rightRange != NumberRange.Empty)
-            //{
-            //    if (newLeft == Empty)
-            //        return newRight == Empty
-            //            ? new RangeSetNode(new RangeSetNode(Empty, leftRange, Empty), rightRange, Empty)
-            //            : 
-
         }
 
         public override IEnumerator<NumberRange> GetEnumerator()
