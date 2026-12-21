@@ -173,4 +173,16 @@ internal class NumberRangeSetTests
             [(-140, -130), (-120, -110), (-100, -90), (-80, -70), (-60, -50), (-40, -30), (-20, -10)];
         Assert.That(_rangeSet.Negate(), Is.EqualTo(expected));
     }
+
+    [Test]
+    public void First()
+    {
+        Assert.That(_rangeSet.First(), Is.EqualTo(NumberRange.FromPair(10, 20)));
+    }
+
+    [Test]
+    public void Last()
+    {
+        Assert.That(_rangeSet.Last(), Is.EqualTo(NumberRange.FromPair(130, 140)));
+    }
 }
