@@ -120,10 +120,16 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         {
             if (rangeSet == Empty)
                 return this;
-            if (rangeSet is not RangeSetNode right)
+
+            var leftLast = Last();
+            var rightFirst = rangeSet.First();
+
+            if (rightFirst.Start < leftLast.Start || leftLast.End > rightFirst.End)
                 throw new NotSupportedException();
 
-            throw new NotImplementedException();
+            return leftLast.End < rightFirst.Start - 1
+                ? new RangeSetNode(this, rightFirst, rangeSet.Remove(rightFirst))
+                : new RangeSetNode(Remove(leftLast), (leftLast.Start, rightFirst.End), rangeSet.Remove(rightFirst));
         }
         public override NumberRangeSet Remove(NumberRange range)
         {
