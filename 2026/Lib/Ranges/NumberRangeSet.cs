@@ -9,6 +9,8 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
 {
     private class EmptyRangeSet : NumberRangeSet
     {
+        public override long Height => 0;
+
         public override NumberRangeSet Add(NumberRange range) =>
             range == NumberRange.Empty ? Empty : new RangeSetNode(Empty, range, Empty);
         protected override long FindStartOfRangeContaining(long start) => start;
@@ -30,7 +32,7 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         private readonly NumberRangeSet _left;
         private readonly NumberRange _range;
         private readonly NumberRangeSet _right;
-
+        public override long Height => Math.Max(_left.Height, _right.Height) + 1;
         public RangeSetNode(NumberRangeSet left, NumberRange range, NumberRangeSet right)
         {
             if (range == NumberRange.Empty)
@@ -128,7 +130,9 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
                 throw new NotSupportedException();
 
             return leftLast.End < rightFirst.Start - 1
-                ? new RangeSetNode(this, rightFirst, rangeSet.Remove(rightFirst))
+                ? _random.Next(2) == 0
+                    ? new RangeSetNode(this, rightFirst, rangeSet.Remove(rightFirst))
+                    : new RangeSetNode(Remove(leftLast), leftLast, rangeSet)
                 : new RangeSetNode(Remove(leftLast), (leftLast.Start, rightFirst.End), rangeSet.Remove(rightFirst));
         }
         public override NumberRangeSet Remove(NumberRange range)
@@ -150,9 +154,16 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
                     newNode = newLeft;
                 else
                 {
-                    var leftLast = newLeft.Last();
-                    newLeft = newLeft.Remove(leftLast);
-                    newNode = new RangeSetNode(newLeft, leftLast, newRight);
+                    if (_random.Next(2) == 0)
+                    {
+                        var leftLast = newLeft.Last();
+                        newNode = new RangeSetNode(newLeft.Remove(leftLast), leftLast, newRight);
+                    }
+                    else
+                    {
+                        var rightFirst = newRight.First();
+                        newNode = new RangeSetNode(newLeft, rightFirst, newRight.Remove(rightFirst));
+                    }
                 }
 
             var (leftRange, _) = _range.SplitBefore(range.Start);
@@ -175,7 +186,9 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         }
     }
 
+    private readonly Random _random = new(982451653);
     public static NumberRangeSet Empty { get; } = new EmptyRangeSet();
+    public abstract long Height { get; }
 
     public abstract NumberRangeSet Add(NumberRange range);
     protected abstract long FindStartOfRangeContaining(long start);
