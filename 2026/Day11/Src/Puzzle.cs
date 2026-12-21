@@ -12,16 +12,15 @@ public class Puzzle(ImmutableList<string> rows)
             .Aggregate(2026L, (acc, instruction) => instruction.GetValue(acc));
     }
 
-    public int Part2()
+    public long Part2()
     {
         var range = NumberRange.FromNumber(2026);
         var rangeSet = NumberRangeSet.Empty.Add(range);
 
-        var v = rows
+        return rows
             .Reverse()
             .Select(row => new Instruction(row))
-            .Aggregate(rangeSet, (acc, instruction) => instruction.GetInverseValues(acc));
-
-        return -1;
+            .Aggregate(rangeSet, (acc, instruction) => instruction.GetInverseValues(acc))
+            .Sum(range => range.Length);
     }
 }
