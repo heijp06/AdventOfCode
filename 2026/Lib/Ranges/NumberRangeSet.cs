@@ -27,6 +27,7 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         public override IEnumerator<NumberRange> GetEnumerator() { yield break; }
         public override string ToString() => "[]";
         public override void BuildDot(DotBuilder builder) => builder.AddNode(this, ToString());
+        public override NumberRangeSet NormalizeRoot() => Empty;
     }
 
     private class OffsetRangeSet : NumberRangeSet
@@ -97,6 +98,14 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
             Inner.BuildDot(builder);
         }
         public override string ToString() => Offset < 0 ? Offset.ToString() : "+" + Offset;
+        public override NumberRangeSet NormalizeRoot()
+        {
+            var normalized = Inner.NormalizeRoot();
+            return normalized is RangeSetNode root
+                ? RangeSetNode.Create(
+                    Create(Offset, root.Left), root.Range.ApplyOffset(Offset), Create(Offset, root.Right))
+                : Create(Offset, normalized);
+        }
     }
 
     private class NegateRangeSet : NumberRangeSet
@@ -158,6 +167,13 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
             Inner.BuildDot(builder);
         }
         public override string ToString() => "-";
+        public override NumberRangeSet NormalizeRoot()
+        {
+            var normalized = Inner.NormalizeRoot();
+            return normalized is RangeSetNode root
+                ? RangeSetNode.Create(Create(root.Right), root.Range.Negate(), Create(root.Left))
+                : Create(normalized);
+        }
     }
 
     private class RangeSetNode : NumberRangeSet
@@ -325,6 +341,7 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
             }
         }
         public override string ToString() => Range.ToString();
+        public override NumberRangeSet NormalizeRoot() => this;
     }
 
     private static readonly Random _random = new(982451653);
@@ -351,6 +368,12 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
     public abstract NumberRange Last();
     public abstract NumberRangeSet Append(NumberRangeSet rangeSet);
     public abstract NumberRangeSet Remove(NumberRange range);
+    /// <summary>
+    /// This is there to make sure the root is a binary node or empty node, not an offset or negate.
+    /// This makes for better dot graphs, does not affect any other aspect of the range set.
+    /// </summary>
+    /// <returns>A range set with the root normalized.</returns>
+    public abstract NumberRangeSet NormalizeRoot();
     public abstract void BuildDot(DotBuilder builder);
     public abstract override string ToString();
 
