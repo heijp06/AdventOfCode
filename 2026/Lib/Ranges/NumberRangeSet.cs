@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using Lib.TextWriters;
+using System.Collections;
 
 namespace Lib.Ranges;
 
@@ -288,12 +289,15 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
     public (NumberRangeSet left, NumberRangeSet right) SplitAfter(long number) => SplitBefore(number + 1);
     public void Dot(TextWriter writer, string graphName)
     {
-        writer.WriteLine($"digraph {graphName} {{");
+        var indentedWriter = new IndentedWriter(writer);
+        indentedWriter.WriteLine($"digraph {graphName} {{");
+        indentedWriter.Indent();
         Dictionary<string, string> seen = [];
-        WriteDot(writer, seen);
+        WriteDot(indentedWriter, seen);
         foreach (var (name, label) in seen)
-            writer.WriteLine($"{name} [label=\"{label}\"]");
-        writer.WriteLine("}");
+            indentedWriter.WriteLine($"{name} [label=\"{label}\"]");
+        indentedWriter.Dedent();
+        indentedWriter.WriteLine("}");
     }
 
     protected string GetDotNodeName(Dictionary<string, string> seen)

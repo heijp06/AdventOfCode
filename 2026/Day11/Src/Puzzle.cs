@@ -1,4 +1,5 @@
 ﻿using Lib.Ranges;
+using Lib.TextWriters;
 using System.Collections.Immutable;
 
 namespace Src;
@@ -17,10 +18,14 @@ public class Puzzle(ImmutableList<string> rows)
         var range = NumberRange.FromNumber(2026);
         var rangeSet = NumberRangeSet.Empty.Add(range);
 
-        return rows
+        NumberRangeSet result = rows
             .Reverse()
             .Select(row => new Instruction(row))
-            .Aggregate(rangeSet, (acc, instruction) => instruction.GetInverseValues(acc))
+            .Aggregate(rangeSet, (acc, instruction) => instruction.GetInverseValues(acc));
+
+        result.Dot(new ConsoleAndDebugWriter(), "\"Day 11, example\"");
+
+        return result
             .Sum(range => range.Length);
     }
 }
