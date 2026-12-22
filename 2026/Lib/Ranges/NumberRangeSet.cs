@@ -1,4 +1,4 @@
-﻿using Lib.TextWriters;
+﻿using Lib.Graphs;
 using System.Collections;
 
 namespace Lib.Ranges;
@@ -25,10 +25,11 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         public override NumberRangeSet Append(NumberRangeSet rangeSet) => rangeSet;
         public override NumberRangeSet Remove(NumberRange range) => Empty;
         public override IEnumerator<NumberRange> GetEnumerator() { yield break; }
-        public override void WriteDot(TextWriter writer, Dictionary<string, string> seen)
-        {
-        }
         public override string ToString() => "[]";
+        public override void BuildDot(DotBuilder builder)
+        {
+            builder.AddNode(this, ToString());
+        }
     }
 
     private class OffsetRangeSet : NumberRangeSet
@@ -77,10 +78,11 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
             foreach (var range in _inner)
                 yield return range.Offset(_offset);
         }
-        public override void WriteDot(TextWriter writer, Dictionary<string, string> seen)
+        public override void BuildDot(DotBuilder builder)
         {
-            var name = GetDotNodeName(seen);
-            WriteDotChild(writer, seen, name, _inner);
+            builder.AddNode(this, ToString());
+            builder.AddEdge(this, _inner);
+            _inner.BuildDot(builder);
         }
         public override string ToString() => _offset < 0 ? _offset.ToString() : "+" + _offset;
     }
@@ -123,10 +125,11 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
             foreach (var range in _inner.Reverse())
                 yield return range.Negate();
         }
-        public override void WriteDot(TextWriter writer, Dictionary<string, string> seen)
+        public override void BuildDot(DotBuilder builder)
         {
-            var name = GetDotNodeName(seen);
-            WriteDotChild(writer, seen, name, _inner);
+            builder.AddNode(this, ToString());
+            builder.AddEdge(this, _inner);
+            _inner.BuildDot(builder);
         }
         public override string ToString() => "-";
     }
@@ -271,47 +274,33 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
                 yield return range;
             }
         }
-        public override void WriteDot(TextWriter writer, Dictionary<string, string> seen)
+        public override void BuildDot(DotBuilder builder)
         {
-            var name = GetDotNodeName(seen);
-            WriteDotChild(writer, seen, name, _left);
-            WriteDotChild(writer, seen, name, _right);
+            builder.AddNode(this, ToString());
+            if (_left != Empty)
+            {
+                builder.AddEdge(this, _left);
+                _left.BuildDot(builder);
+            }
+            if (_right != Empty)
+            {
+                builder.AddEdge(this, _right);
+                _right.BuildDot(builder);
+            }
         }
         public override string ToString() => _range.ToString();
     }
 
     private static readonly Random _random = new(982451653);
     public static NumberRangeSet Empty { get; } = new EmptyRangeSet();
-    private static int _nodeNumber;
-    private readonly int _id = _nodeNumber++;
     public abstract long Height { get; }
 
     public (NumberRangeSet left, NumberRangeSet right) SplitAfter(long number) => SplitBefore(number + 1);
     public void Dot(TextWriter writer, string graphName)
     {
-        var indentedWriter = new IndentedWriter(writer);
-        indentedWriter.WriteLine($"digraph {graphName} {{");
-        indentedWriter.Indent();
-        Dictionary<string, string> seen = [];
-        WriteDot(indentedWriter, seen);
-        foreach (var (name, label) in seen)
-            indentedWriter.WriteLine($"{name} [label=\"{label}\"]");
-        indentedWriter.Dedent();
-        indentedWriter.WriteLine("}");
-    }
-
-    protected string GetDotNodeName(Dictionary<string, string> seen)
-    {
-        var name = $"node{_id}";
-        seen[name] = ToString() ?? string.Empty;
-        return name;
-    }
-
-    protected static void WriteDotChild(TextWriter writer, Dictionary<string, string> seen, string parent, NumberRangeSet child)
-    {
-        if (child == Empty) return;
-        writer.WriteLine($"{parent} -> {child.GetDotNodeName(seen)}");
-        child.WriteDot(writer, seen);
+        var builder = new DotBuilder(graphName);
+        BuildDot(builder);
+        builder.Build(writer);
     }
 
     public abstract NumberRangeSet Add(NumberRange range);
@@ -326,7 +315,7 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
     public abstract NumberRange Last();
     public abstract NumberRangeSet Append(NumberRangeSet rangeSet);
     public abstract NumberRangeSet Remove(NumberRange range);
-    public abstract void WriteDot(TextWriter writer, Dictionary<string, string> seen);
+    public abstract void BuildDot(DotBuilder builder);
     public abstract override string ToString();
 
     public abstract IEnumerator<NumberRange> GetEnumerator();
