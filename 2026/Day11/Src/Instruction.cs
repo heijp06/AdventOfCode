@@ -31,7 +31,7 @@ internal class Instruction
         ImmutableList<long> longs = [.. _description.Longs(true)];
         var parts = _description.Split(' ');
         var a = longs[0];
-        var transformed = parts[3] == "+" ? values.Offset(-a) : values.Negate().Offset(a);
+        var transformed = parts[3] == "+" ? values.ApplyOffset(-a) : values.Negate().ApplyOffset(a);
 
         // equations without if
         if (longs.Count == 1)

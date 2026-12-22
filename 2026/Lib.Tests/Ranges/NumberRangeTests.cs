@@ -10,7 +10,7 @@ internal class NumberRangeTests
     public void Offset(int offset, int expectedStart, int expectedEnd)
     {
         var range = NumberRange.FromPair(5, 10);
-        var newRange = range.Offset(offset);
+        var newRange = range.ApplyOffset(offset);
 
         using (Assert.EnterMultipleScope())
         {

@@ -15,7 +15,7 @@ public class NumberRangeSetBenchMarks
 
         for (int i = 0; i < N; i++)
         {
-            rangeSet = rangeSet.Append(toAdd.Offset(i));
+            rangeSet = rangeSet.Append(toAdd.ApplyOffset(i));
         }
 
         return rangeSet;
