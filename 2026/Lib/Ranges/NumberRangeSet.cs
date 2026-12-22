@@ -104,9 +104,13 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
             {
                 EmptyRangeSet => Empty,
                 NegateRangeSet innerNegate => innerNegate.Inner,
+                RangeSetNode innerRangeSet when innerRangeSet.Left == Empty =>
+                    RangeSetNode.Create(Create(innerRangeSet.Right), innerRangeSet.Range.Negate(), Empty),
+                RangeSetNode innerRangeSet when innerRangeSet.Right == Empty =>
+                    RangeSetNode.Create(Empty, innerRangeSet.Range.Negate(), Create(innerRangeSet.Left)),
                 _ => new NegateRangeSet(inner),
             };
-            _created[rangeSet] = inner;
+            _created[inner] = rangeSet;
             return rangeSet;
         }
         public NumberRangeSet Inner { get; }
