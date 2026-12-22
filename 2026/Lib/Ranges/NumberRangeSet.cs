@@ -39,8 +39,10 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
             rangeSet = inner switch
             {
                 EmptyRangeSet => Empty,
-                OffsetRangeSet innerOffset when offset + innerOffset.Offset == 0 => innerOffset.Inner,
+                _ when offset == 0 => inner,
                 OffsetRangeSet innerOffset => Create(offset + innerOffset.Offset, innerOffset.Inner),
+                NegateRangeSet innerNegate when innerNegate.Inner is OffsetRangeSet innerInnerOffset =>
+                    Create(offset - innerInnerOffset.Offset, NegateRangeSet.Create(innerInnerOffset.Inner)),
                 RangeSetNode innerRangeSet when innerRangeSet.Left == Empty =>
                     RangeSetNode.Create(Empty, innerRangeSet.Range.ApplyOffset(offset), Create(offset, innerRangeSet.Right)),
                 RangeSetNode innerRangeSet when innerRangeSet.Right == Empty =>
