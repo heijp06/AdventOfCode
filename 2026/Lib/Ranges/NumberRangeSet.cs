@@ -87,14 +87,22 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
 
     private class NegateRangeSet : NumberRangeSet
     {
+        private static readonly Dictionary<NumberRangeSet, NumberRangeSet> _created = [];
+        public static NumberRangeSet Create(NumberRangeSet inner)
+        {
+            if (_created.TryGetValue(inner, out var negateRangeSet))
+                return negateRangeSet;
+            negateRangeSet = inner switch
+            {
+                EmptyRangeSet => Empty,
+                NegateRangeSet innerNegate => innerNegate.Inner,
+                _ => new NegateRangeSet(inner),
+            };
+            _created[negateRangeSet] = inner;
+            return negateRangeSet;
+        }
         public NumberRangeSet Inner { get; }
         private NegateRangeSet(NumberRangeSet inner) => Inner = inner;
-        public static NumberRangeSet Create(NumberRangeSet inner) => inner switch
-        {
-            EmptyRangeSet => Empty,
-            NegateRangeSet innerNegate => innerNegate.Inner,
-            _ => new NegateRangeSet(inner),
-        };
         public override long Height => Inner.Height;
         public override NumberRangeSet Add(NumberRange range) => Create(Inner.Add(range.Negate()));
         protected override long FindStartOfRangeContaining(long start) =>
