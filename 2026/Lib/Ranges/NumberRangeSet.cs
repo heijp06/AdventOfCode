@@ -108,6 +108,8 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
             {
                 EmptyRangeSet => Empty,
                 NegateRangeSet innerNegate => innerNegate.Inner,
+                OffsetRangeSet innerOffset when innerOffset.Inner is NegateRangeSet innerInnerNegate =>
+                    OffsetRangeSet.Create(-innerOffset.Offset, innerInnerNegate.Inner),
                 RangeSetNode innerRangeSet when innerRangeSet.Left == Empty =>
                     RangeSetNode.Create(Create(innerRangeSet.Right), innerRangeSet.Range.Negate(), Empty),
                 RangeSetNode innerRangeSet when innerRangeSet.Right == Empty =>
