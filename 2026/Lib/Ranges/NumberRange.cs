@@ -15,7 +15,7 @@ public abstract class NumberRange
         public override bool Equals(object? obj) => ReferenceEquals(Empty, obj);
         public override int GetHashCode() => RuntimeHelpers.GetHashCode(Empty);
         public override NumberRange Negate() => Empty;
-        public override NumberRange Offset(long offset) => Empty;
+        public override NumberRange ApplyOffset(long offset) => Empty;
         public override (NumberRange, NumberRange) SplitBefore(long where) => (Empty, Empty);
         public override string ToString() => "[]";
     }
@@ -32,7 +32,7 @@ public abstract class NumberRange
         public override long Start { get; }
         public override long End { get; }
         public override long Length => End - Start + 1;
-        public override NumberRange Offset(long offset) => new NumberRangeImp(Start + offset, End + offset);
+        public override NumberRange ApplyOffset(long offset) => new NumberRangeImp(Start + offset, End + offset);
         public override NumberRange Negate() => new NumberRangeImp(-End, -Start);
         public override (NumberRange, NumberRange) SplitBefore(long where)
         {
@@ -56,7 +56,7 @@ public abstract class NumberRange
 
     public abstract long Start { get; }
     public abstract long End { get; }
-    public abstract NumberRange Offset(long offset);
+    public abstract NumberRange ApplyOffset(long offset);
     public abstract NumberRange Negate();
     public abstract (NumberRange, NumberRange) SplitBefore(long where);
     public (NumberRange, NumberRange) SplitAfter(long where) => SplitBefore(where + 1);
