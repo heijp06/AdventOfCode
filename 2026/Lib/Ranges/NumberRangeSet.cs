@@ -26,10 +26,7 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         public override NumberRangeSet Remove(NumberRange range) => Empty;
         public override IEnumerator<NumberRange> GetEnumerator() { yield break; }
         public override string ToString() => "[]";
-        public override void BuildDot(DotBuilder builder)
-        {
-            builder.AddNode(this, ToString());
-        }
+        public override void BuildDot(DotBuilder builder) => builder.AddNode(this, ToString());
     }
 
     private class OffsetRangeSet : NumberRangeSet
@@ -80,8 +77,9 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         }
         public override void BuildDot(DotBuilder builder)
         {
-            builder.AddNode(this, ToString());
-            builder.AddEdge(this, _inner);
+            builder
+                .AddNode(this, ToString())
+                .AddEdge(this, _inner);
             _inner.BuildDot(builder);
         }
         public override string ToString() => _offset < 0 ? _offset.ToString() : "+" + _offset;
@@ -127,8 +125,9 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         }
         public override void BuildDot(DotBuilder builder)
         {
-            builder.AddNode(this, ToString());
-            builder.AddEdge(this, _inner);
+            builder
+                .AddNode(this, ToString())
+                .AddEdge(this, _inner);
             _inner.BuildDot(builder);
         }
         public override string ToString() => "-";
