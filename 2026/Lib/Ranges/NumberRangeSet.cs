@@ -41,6 +41,10 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
                 EmptyRangeSet => Empty,
                 OffsetRangeSet innerOffset when offset + innerOffset.Offset == 0 => innerOffset.Inner,
                 OffsetRangeSet innerOffset => Create(offset + innerOffset.Offset, innerOffset.Inner),
+                RangeSetNode innerRangeSet when innerRangeSet.Left == Empty =>
+                    RangeSetNode.Create(Empty, innerRangeSet.Range.ApplyOffset(offset), Create(offset, innerRangeSet.Right)),
+                RangeSetNode innerRangeSet when innerRangeSet.Right == Empty =>
+                    RangeSetNode.Create(Create(offset, innerRangeSet.Left), innerRangeSet.Range.ApplyOffset(offset), Empty),
                 _ => new OffsetRangeSet(offset, inner)
             };
             _created[(offset, inner)] = rangeSet;
