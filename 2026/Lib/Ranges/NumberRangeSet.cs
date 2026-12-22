@@ -31,14 +31,22 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
 
     private class OffsetRangeSet : NumberRangeSet
     {
-        public static NumberRangeSet Create(long offset, NumberRangeSet inner) =>
-            inner switch
+        private static readonly Dictionary<(long, NumberRangeSet), NumberRangeSet> _created = [];
+        public static NumberRangeSet Create(long offset, NumberRangeSet inner)
+        {
+            if (_created.TryGetValue((offset, inner), out var rangeSet))
+                return rangeSet;
+            rangeSet = inner switch
             {
                 EmptyRangeSet => Empty,
                 OffsetRangeSet innerOffset when offset + innerOffset.Offset == 0 => innerOffset.Inner,
                 OffsetRangeSet innerOffset => Create(offset + innerOffset.Offset, innerOffset.Inner),
                 _ => new OffsetRangeSet(offset, inner)
             };
+            _created[(offset, inner)] = rangeSet;
+            return rangeSet;
+        }
+
         private OffsetRangeSet(long offset, NumberRangeSet inner)
         {
             Offset = offset;
@@ -90,16 +98,16 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         private static readonly Dictionary<NumberRangeSet, NumberRangeSet> _created = [];
         public static NumberRangeSet Create(NumberRangeSet inner)
         {
-            if (_created.TryGetValue(inner, out var negateRangeSet))
-                return negateRangeSet;
-            negateRangeSet = inner switch
+            if (_created.TryGetValue(inner, out var rangeSet))
+                return rangeSet;
+            rangeSet = inner switch
             {
                 EmptyRangeSet => Empty,
                 NegateRangeSet innerNegate => innerNegate.Inner,
                 _ => new NegateRangeSet(inner),
             };
-            _created[negateRangeSet] = inner;
-            return negateRangeSet;
+            _created[rangeSet] = inner;
+            return rangeSet;
         }
         public NumberRangeSet Inner { get; }
         private NegateRangeSet(NumberRangeSet inner) => Inner = inner;
