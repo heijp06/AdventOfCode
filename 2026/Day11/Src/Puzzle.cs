@@ -23,7 +23,10 @@ public class Puzzle(ImmutableList<string> rows)
             .Select(row => new Instruction(row))
             .Aggregate(rangeSet, (acc, instruction) => instruction.GetInverseValues(acc));
 
-        result.Dot(new ConsoleAndDebugWriter(), "Day 11, example");
+        using var writer = new ConsoleAndDebugWriter();
+        //using var writer = new StreamWriter(@"c:\temp\graph.dot");
+
+        result.Dot(writer, "Day 11, example");
 
         return result
             .Sum(range => range.Length);
