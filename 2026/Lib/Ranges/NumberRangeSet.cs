@@ -8,7 +8,7 @@ namespace Lib.Ranges;
 /// </summary>
 public abstract class NumberRangeSet : IEnumerable<NumberRange>
 {
-    private class EmptyRangeSet : NumberRangeSet
+    public class EmptyRangeSet : NumberRangeSet
     {
         public override long Height => 0;
         public override NumberRangeSet Add(NumberRange range) =>
@@ -30,7 +30,7 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         public override NumberRangeSet NormalizeRoot() => Empty;
     }
 
-    private class OffsetRangeSet : NumberRangeSet
+    public class OffsetRangeSet : NumberRangeSet
     {
         private static readonly Dictionary<(long, NumberRangeSet), NumberRangeSet> _created = [];
         public static NumberRangeSet Create(long offset, NumberRangeSet inner)
@@ -108,7 +108,7 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         }
     }
 
-    private class NegateRangeSet : NumberRangeSet
+    public class NegateRangeSet : NumberRangeSet
     {
         private static readonly Dictionary<NumberRangeSet, NumberRangeSet> _created = [];
         public static NumberRangeSet Create(NumberRangeSet inner)
@@ -176,7 +176,7 @@ public abstract class NumberRangeSet : IEnumerable<NumberRange>
         }
     }
 
-    private class RangeSetNode : NumberRangeSet
+    public class RangeSetNode : NumberRangeSet
     {
         private static readonly Dictionary<(NumberRangeSet, NumberRange, NumberRangeSet), NumberRangeSet>
             _created = [];

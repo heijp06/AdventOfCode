@@ -22,6 +22,6 @@ public class Puzzle(ImmutableList<string> rows)
             .Select(row => new Instruction(row))
             .Aggregate(rangeSet, (acc, instruction) => instruction.GetInverseValues(acc))
             .NormalizeRoot()
-            .Sum(range => range.Length);
+            .GetNumberOfLocationIds();
     }
 }

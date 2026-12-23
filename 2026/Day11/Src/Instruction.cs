@@ -40,7 +40,7 @@ internal class Instruction
         // acc' = acc + a if acc < b: acc' - a < b -> split acc' - a before b take first
         //                                            split acc' before b take last
         // acc' = acc + a if acc > b: acc' - a > b -> split acc' - a after b take last
-        //                                            split acc' -> after b take first
+        //                                            split acc' after b take first
         // acc' = a - acc if acc < b: a - acc' < b -> split a - acc' before b take first
         //                                            split acc' before b take last
         // acc' = a - acc if acc > b: a - acc' > b -> split a - acc' after b take last
