@@ -5,21 +5,21 @@ namespace Lib.Equations;
 /// <summary>
 /// Represents a linear system of equations.
 /// </summary>
-/// <typeparam name="TVariable">The type of the variable names.</typeparam>
-/// <typeparam name="TValue">
-/// The type of the variable values. This should support add, subtract, multiply and divide.
+/// <typeparam name="TVariableName">The type of the variable names.</typeparam>
+/// <typeparam name="TVariableValue">
+/// The type of the variable values, this should support add, subtract, multiply and divide.
 /// </typeparam>
 /// <typeparam name="TCoefficient">
-/// The type of the coefficients in the equation, this should be a numeric type.
+/// The type of the coefficients in the equation, this should be an integral number type.
 /// </typeparam>
-public class LinearSystem<TVariable, TValue, TCoefficient>
-    where TValue : IAdditionOperators<TValue, TValue, TValue>,
-                   ISubtractionOperators<TValue, TValue, TValue>,
-                   IMultiplyOperators<TValue, TCoefficient, TValue>,
-                   IDivisionOperators<TValue, TCoefficient, TValue>
-    where TCoefficient : INumber<TCoefficient>
+public class LinearSystem<TVariableName, TVariableValue, TCoefficient>
+    where TVariableValue : IAdditionOperators<TVariableValue, TVariableValue, TVariableValue>,
+                   ISubtractionOperators<TVariableValue, TVariableValue, TVariableValue>,
+                   IMultiplyOperators<TVariableValue, TCoefficient, TVariableValue>,
+                   IDivisionOperators<TVariableValue, TCoefficient, TVariableValue>
+    where TCoefficient : IBinaryInteger<TCoefficient>
 {
-    public void AddEquation(IEnumerable<(TVariable Variable, long Coefficient)> terms, TValue value)
+    public void AddEquation(IEnumerable<(TVariableName Variable, long Coefficient)> terms, TVariableValue value)
     {
         // Add a column header for each variable that does not have a column yet.
         //  A column header contains the name of the variable.
