@@ -7,7 +7,7 @@ namespace Lib.Equations;
 /// </summary>
 /// <typeparam name="TVariable">The type of the variable names.</typeparam>
 /// <typeparam name="TValue">
-/// The type of the variable values. This should support, add, subtract multiply and divide.
+/// The type of the variable values. This should support add, subtract, multiply and divide.
 /// </typeparam>
 /// <typeparam name="TCoefficient">
 /// The type of the coefficients in the equation, this should be a numeric type.
