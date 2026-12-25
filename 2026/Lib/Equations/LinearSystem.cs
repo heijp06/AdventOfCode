@@ -2,11 +2,22 @@
 
 namespace Lib.Equations;
 
-public class LinearSystem<TVariable, TValue>
+/// <summary>
+/// Represents a linear system of equations.
+/// </summary>
+/// <typeparam name="TVariable">The type of the variable names.</typeparam>
+/// <typeparam name="TValue">
+/// The type of the variable values. This should support, add, subtract multiply and divide.
+/// </typeparam>
+/// <typeparam name="TCoefficient">
+/// The type of the coefficients in the equation, this should be a numeric type.
+/// </typeparam>
+public class LinearSystem<TVariable, TValue, TCoefficient>
     where TValue : IAdditionOperators<TValue, TValue, TValue>,
                    ISubtractionOperators<TValue, TValue, TValue>,
-                   IMultiplyOperators<TValue, long, TValue>,
-                   IDivisionOperators<TValue, long, TValue>
+                   IMultiplyOperators<TValue, TCoefficient, TValue>,
+                   IDivisionOperators<TValue, TCoefficient, TValue>
+    where TCoefficient : INumber<TCoefficient>
 {
     public void AddEquation(IEnumerable<(TVariable Variable, long Coefficient)> terms, TValue value)
     {
