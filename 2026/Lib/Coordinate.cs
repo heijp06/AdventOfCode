@@ -16,6 +16,7 @@ public record Coordinate(long Row, long Column) : IAdditionOperators<Coordinate,
     public static Coordinate operator *(Coordinate coordinate, long number) =>
         (coordinate.Row * number, coordinate.Column * number);
     public static Coordinate operator /(Coordinate coordinate, long number) =>
-        (coordinate.Row * number, coordinate.Column * number);
+        (coordinate.Row / number, coordinate.Column / number);
     public static implicit operator Coordinate((long Row, long Column) tuple) => new(tuple.Row, tuple.Column);
+    public override string ToString() => $"({Row}, {Column})";
 }
