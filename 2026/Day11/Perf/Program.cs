@@ -1,7 +1,6 @@
 ﻿using BenchmarkDotNet.Running;
-using Perf;
 
-namespace Benchmark;
+namespace Perf;
 
 internal class Program
 {
