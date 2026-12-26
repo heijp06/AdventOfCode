@@ -93,7 +93,7 @@ public class LinearSystem<TCoefficient, TVariableName, TVariableValue>
                 var equation = term.Equation;
                 seen.Add(equation);
                 var coefficient = term.Coefficient;
-                ImmutableList<Term> otherTerms = [.. variable.Terms.Where(t => !seen.Contains(t.Equation) && t != term)];
+                ImmutableList<Term> otherTerms = [.. variable.Terms.Where(t => t != term)];
                 foreach (var otherTerm in otherTerms)
                 {
                     var otherCoefficient = otherTerm.Coefficient;
@@ -177,7 +177,7 @@ public class LinearSystem<TCoefficient, TVariableName, TVariableValue>
 
     public class Builder
     {
-        private static readonly
+        private readonly
             List<(ImmutableList<(TCoefficient Coefficient, TVariableName Variable)>, TVariableValue Value)>
             _equations = [];
 
