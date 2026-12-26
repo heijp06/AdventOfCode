@@ -24,23 +24,24 @@ public class LinearSystem<TCoefficient, TVariableName, TVariableValue>
                    IDivisionOperators<TVariableValue, TCoefficient, TVariableValue>
     where TCoefficient : IBinaryInteger<TCoefficient>
 {
-    private readonly ImmutableList<(ImmutableList<(TCoefficient Coefficient, TVariableName Variable)> Terms, TVariableValue Value)>
-        _equations = [];
+    public ImmutableList<(ImmutableList<(TCoefficient Coefficient, TVariableName Variable)> Terms, TVariableValue Value)>
+        Equations
+    { get; } = [];
 
     private LinearSystem(ImmutableList<(ImmutableList<(TCoefficient Coefficient, TVariableName Variable)> Terms, TVariableValue Value)>
         equations)
     {
-        _equations = equations;
+        Equations = equations;
     }
 
-    public TVariableValue this[TVariableName name] => _equations
+    public TVariableValue this[TVariableName name] => Equations
         .Single(equation => equation.Terms.Count == 1 && equation.Terms[0].Variable.Equals(name))
         .Value;
 
     public LinearSystem<TCoefficient, TVariableName, TVariableValue> GaussianElimination()
     {
         var matrix = new SparseMatrix();
-        foreach (var equation in _equations)
+        foreach (var equation in Equations)
             matrix.AddEquation(equation.Terms, equation.Value);
 
         matrix.GaussianElimination();
