@@ -21,10 +21,18 @@ public class Puzzle(ImmutableList<string> rows)
         var builder = new LinearSystem<long, string, Coordinate>
             .Builder();
 
-        foreach (var row in rows
-            .Where(r => r.Contains(" at "))
-            .Concat(rows.Where(r => !r.Contains(" at ") && !r.Contains(" between ")))
-            .Concat(rows.Where(r => r.Contains(" between "))))
+        List<string> one = [];
+        List<string> two = [];
+        List<string> three = [];
+
+        foreach (var row in rows)
+        {
+            if (row.Contains(" at ")) one.Add(row);
+            else if (row.Contains(" from ")) two.Add(row);
+            else three.Add(row);
+        }
+
+        foreach (var row in one.Concat(two).Concat(three))
         {
             var parts = row.Split(' ');
             var longs = row.Longs(true).ToImmutableList();

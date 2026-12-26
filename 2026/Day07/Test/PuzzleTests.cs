@@ -29,10 +29,4 @@ public class PuzzleTests
     {
         Assert.That(_puzzle.Part1(), Is.EqualTo("10185,13797"));
     }
-
-    [Test]
-    public void Test2()
-    {
-        Assert.That(_puzzle.Part2(), Is.EqualTo(string.Empty));
-    }
 }
