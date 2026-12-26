@@ -27,9 +27,9 @@ public class Puzzle(ImmutableList<string> rows)
 
         foreach (var row in rows)
         {
-            if (row.Contains(" at ")) one.Add(row);
-            else if (row.Contains(" from ")) two.Add(row);
-            else three.Add(row);
+            if (row.Contains('a')) one.Add(row);
+            else if (row.Contains('b')) three.Add(row);
+            else two.Add(row);
         }
 
         foreach (var row in one.Concat(two).Concat(three))
