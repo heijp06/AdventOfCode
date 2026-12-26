@@ -13,7 +13,7 @@ public class Puzzle(ImmutableList<string> rows)
 
     public string Part2()
     {
-        return string.Empty;
+        return Solve("X");
     }
 
     private string Solve(string needle)
