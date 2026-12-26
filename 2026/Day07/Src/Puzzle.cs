@@ -24,7 +24,7 @@ public class Puzzle(ImmutableList<string> rows)
         foreach (var row in rows)
         {
             var parts = row.Split(' ');
-            var longs = row.Longs().ToImmutableList();
+            var longs = row.Longs(true).ToImmutableList();
             switch (parts[2])
             {
                 case "at":
