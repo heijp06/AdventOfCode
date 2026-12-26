@@ -18,21 +18,21 @@ public class Puzzle(ImmutableList<string> rows)
 
     private string Solve(string needle)
     {
-        var builder = new LinearSystem<long, string, Coordinate>
-            .Builder();
-
         List<string> one = [];
         List<string> two = [];
         List<string> three = [];
 
         foreach (var row in rows)
         {
-            if (row.Contains('a')) one.Add(row);
+            if (row.Contains('f')) two.Add(row);
             else if (row.Contains('b')) three.Add(row);
-            else two.Add(row);
+            else one.Add(row);
         }
 
-        foreach (var row in one.Concat(two).Concat(three))
+        var builder = new LinearSystem<long, string, Coordinate>
+            .Builder();
+
+        foreach (var row in one.Concat(two.Concat(three)))
         {
             var parts = row.Split(' ');
             var longs = row.Longs(true).ToImmutableList();
