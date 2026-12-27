@@ -1,5 +1,10 @@
 ﻿namespace Src;
 
-internal record Computer(int A = 0, int B = 0, int C = 0, int D = 0, int PC = 0)
+internal class Computer()
 {
+    public int A { get; set; }
+    public int B { get; set; }
+    public int C { get; set; }
+    public int D { get; set; }
+    public int PC { get; set; }
 }

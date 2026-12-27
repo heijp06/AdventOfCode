@@ -1,0 +1,7 @@
+﻿namespace Src.Arguments;
+
+internal class RegisterB(Computer computer) : IArgument
+{
+    public int GetValue() => computer.B;
+    public void SetValue(int value) => computer.B = value;
+}
