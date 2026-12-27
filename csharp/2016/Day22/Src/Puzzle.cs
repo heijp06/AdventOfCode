@@ -10,7 +10,7 @@ public class Puzzle(ImmutableList<string> rows)
         var nodes = rows
             .Skip(2)
             .Select(row => row.Ints().ToImmutableList())
-            .Select(ints => new Node(ints[0], ints[1], ints[3], ints[4]))
+            .Select(ints => new Node(ints[0], ints[1], ints[2], ints[3], ints[4]))
             .ToImmutableList();
 
         return nodes
