@@ -21,13 +21,9 @@ internal class RotateBasedOnPosition(char letter) : IInstruction
     public string Unscramble(string scrambled)
     {
         var index = scrambled.IndexOf(letter);
-        var newIndex = index / 2;
-        if (index % 2 == 0)
-        {
-            newIndex = 3 + index / 2;
-            if (newIndex == 3)
-                newIndex = 7;
-        }
+        var newIndex = index % 2 == 0
+            ? index == 0 ? 7 : index / 2 + 3
+            : index / 2;
         return new RotateFixedAmountInstruction(index - newIndex).Scramble(scrambled);
     }
 }
