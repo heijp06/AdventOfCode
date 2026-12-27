@@ -5,7 +5,7 @@ on:
     branches: [ "master" ]
     paths:
       - 'cpp/**'
-      - '.github/workflows/advent-of-code-ci-build.yml'
+      - '.github/workflows/cpp-ci.yml'
   pull_request:
     branches: [ "master" ]
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
           filters: |
             cpp:
               - 'cpp/**'
-              - '.github/workflows/advent-of-code-ci-build.yml'
+              - '.github/workflows/cpp-ci.yml'
 
   build:
     needs: changes

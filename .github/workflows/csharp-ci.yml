@@ -5,7 +5,7 @@ on:
     branches: [ "master" ]
     paths:
       - 'csharp/**'
-      - '.github/workflows/dotnet-ci.yml'
+      - '.github/workflows/csharp-ci.yml'
   pull_request:
     branches: [ "master" ]
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
           filters: |
             csharp:
               - 'csharp/**'
-              - '.github/workflows/dotnet-ci.yml'
+              - '.github/workflows/csharp-ci.yml'
 
   build-and-test:
     needs: changes
