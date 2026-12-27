@@ -1,6 +1,7 @@
 ﻿using Lib;
 using Src.Instructions;
 using System.Collections.Immutable;
+using System.Text;
 
 namespace Src;
 
@@ -10,7 +11,8 @@ public class Puzzle(ImmutableList<string> rows)
     {
         return rows
             .Select(Parse)
-            .Aggregate(password ?? "abcdefgh", (acc, instruction) => instruction.Scramble(acc));
+            .Aggregate(new StringBuilder(password ?? "abcdefgh"), (acc, instruction) => instruction.Scramble(acc))
+            .ToString();
     }
 
     public string Part2(string? scrambled = null)
@@ -18,7 +20,8 @@ public class Puzzle(ImmutableList<string> rows)
         return rows
             .Reverse()
             .Select(Parse)
-            .Aggregate(scrambled ?? "fbgdceah", (acc, instruction) => instruction.Unscramble(acc));
+            .Aggregate(new StringBuilder(scrambled ?? "fbgdceah"), (acc, instruction) => instruction.Unscramble(acc))
+            .ToString();
     }
 
     private IInstruction Parse(string row)
@@ -33,8 +36,8 @@ public class Puzzle(ImmutableList<string> rows)
                     : new RotateBasedOnPosition(parts[6][0]);
             case 1:
                 return row[7] == 'r'
-                    ? new RotateFixedAmountInstruction(ints[0])
-                    : new RotateFixedAmountInstruction(-ints[0]);
+                    ? new RotateFixedAmountInstruction(-ints[0])
+                    : new RotateFixedAmountInstruction(ints[0]);
             default:
                 return row[0] switch
                 {

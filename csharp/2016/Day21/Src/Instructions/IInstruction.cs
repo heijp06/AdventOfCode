@@ -1,7 +1,9 @@
-﻿namespace Src.Instructions;
+﻿using System.Text;
+
+namespace Src.Instructions;
 
 internal interface IInstruction
 {
-    string Scramble(string password);
-    string Unscramble(string scrambled);
+    StringBuilder Scramble(StringBuilder sb);
+    StringBuilder Unscramble(StringBuilder sb);
 }

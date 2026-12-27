@@ -1,13 +1,18 @@
-﻿namespace Src.Instructions;
+﻿using System.Text;
+
+namespace Src.Instructions;
 
 internal class RotateBasedOnPosition(char letter) : IInstruction
 {
-    public string Scramble(string password)
+    public StringBuilder Scramble(StringBuilder sb)
     {
-        throw new NotImplementedException();
+        var s = sb.ToString();
+        var i = s.IndexOf(letter);
+        return new RotateFixedAmountInstruction(-1 - i - s.Length >= 4 ? 1 : 0)
+            .Scramble(sb);
     }
 
-    public string Unscramble(string scrambled)
+    public StringBuilder Unscramble(StringBuilder sb)
     {
         throw new NotImplementedException();
     }

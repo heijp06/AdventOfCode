@@ -1,14 +1,14 @@
-﻿namespace Src.Instructions;
+﻿using System.Text;
+
+namespace Src.Instructions;
 
 internal class SwapLettersInstruction(char letter1, char letter2) : IInstruction
 {
-    public string Scramble(string password)
+    public StringBuilder Scramble(StringBuilder sb)
     {
-        throw new NotImplementedException();
+        var s = sb.ToString();
+        return new SwapFixedPositionsInstruction(s.IndexOf(letter1), s.IndexOf(letter2)).Scramble(sb);
     }
 
-    public string Unscramble(string scrambled)
-    {
-        throw new NotImplementedException();
-    }
+    public StringBuilder Unscramble(StringBuilder sb) => Scramble(sb);
 }

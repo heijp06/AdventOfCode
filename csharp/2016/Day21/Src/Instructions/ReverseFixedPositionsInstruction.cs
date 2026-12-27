@@ -1,14 +1,15 @@
-﻿namespace Src.Instructions;
+﻿using System.Text;
+
+namespace Src.Instructions;
 
 internal class ReverseFixedPositionsInstruction(int index1, int index2) : IInstruction
 {
-    public string Scramble(string password)
+    public StringBuilder Scramble(StringBuilder sb)
     {
-        throw new NotImplementedException();
+        var s = sb.ToString();
+        var part = s[index1..(index2 + 1)];
+        return sb.Replace(part, [.. part.Reverse()]);
     }
 
-    public string Unscramble(string scrambled)
-    {
-        throw new NotImplementedException();
-    }
+    public StringBuilder Unscramble(StringBuilder sb) => Scramble(sb);
 }
