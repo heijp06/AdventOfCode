@@ -55,7 +55,8 @@ jobs:
         run: |
           shopt -s globstar nullglob
           for slnx in csharp/**/*.slnx; do
-            if [[ "$slnx" == csharp/lib/* ]]; then
+            lower_slnx="${slnx,,}"
+            if [[ "$lower_slnx" == csharp/lib/lib.slnx || "$lower_slnx" == csharp/daynn/daynn.slnx ]]; then
               continue
             fi
 
@@ -78,4 +79,3 @@ jobs:
             exit 1
           fi
           echo "C# check passed (or skipped because no C# files changed)."
-
