@@ -1,4 +1,6 @@
-﻿using Src;
+﻿using Bogus;
+using Src;
+using Src.Instructions;
 using System.Collections.Immutable;
 
 namespace Test;
@@ -33,6 +35,25 @@ public class PuzzleTests
     [Test]
     public void Test2()
     {
-        Assert.That(_puzzle.Part2("decab"), Is.EqualTo("abcde"));
+        var faker = new Faker();
+        var password = new string([.. faker.Random.Shuffle("abcdefgh")]);
+
+        Assert.That(_puzzle.Part2(_puzzle.Part1(password)), Is.EqualTo(password));
+    }
+
+    [TestCase("abcdefgh", "bcdefgha")]
+    [TestCase("habcdefg", "abcdefgh")]
+    [TestCase("ghabcdef", "efghabcd")]
+    [TestCase("fghabcde", "habcdefg")]
+    [TestCase("efghabcd", "defghabc")]
+    [TestCase("defghabc", "ghabcdef")]
+    [TestCase("cdefghab", "cdefghab")]
+    [TestCase("bcdefgha", "fghabcde")]
+    public void UnscrambleRotateOnPosition(string scrambled, string expected)
+    {
+        var instruction = new RotateBasedOnPosition('a');
+        var actual = instruction.Unscramble(scrambled);
+
+        Assert.That(actual, Is.EqualTo(expected));
     }
 }

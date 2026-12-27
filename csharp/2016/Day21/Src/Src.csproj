@@ -10,4 +10,8 @@
     <ProjectReference Include="..\..\..\Lib\Lib\Lib.csproj" />
   </ItemGroup>
 
+<ItemGroup>
+    <InternalsVisibleTo Include="Test" />
+</ItemGroup>
+
 </Project>
