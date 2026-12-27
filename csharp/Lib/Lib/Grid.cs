@@ -1,4 +1,5 @@
 ﻿using Lib.TextWriters;
+using System.Runtime.InteropServices;
 
 namespace Lib;
 
@@ -19,6 +20,12 @@ public class Grid
     {
         _matrix = new char[grid.Height, grid.Width];
         Array.Copy(grid._matrix, _matrix, _matrix.Length);
+    }
+
+    public Grid(int height, int width)
+    {
+        _matrix = new char[height, width];
+        MemoryMarshal.CreateSpan(ref _matrix[0, 0], _matrix.Length).Fill('.');
     }
 
     public int Width => _matrix.GetLength(1);
