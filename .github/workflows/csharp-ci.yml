@@ -8,13 +8,26 @@ on:
       - '.github/workflows/dotnet-ci.yml'
   pull_request:
     branches: [ "master" ]
-    paths:
-      - 'csharp/**'
-      - '.github/workflows/dotnet-ci.yml'
   workflow_dispatch:
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      csharp: ${{ steps.filter.outputs.csharp }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            csharp:
+              - 'csharp/**'
+              - '.github/workflows/dotnet-ci.yml'
+
   build-and-test:
+    needs: changes
+    if: ${{ github.event_name != 'pull_request' || needs.changes.outputs.csharp == 'true' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -51,4 +64,18 @@ jobs:
             echo "=========================================="
             dotnet test "$slnx" --configuration Release --verbosity normal
           done
+
+  # Single status check to mark as "Required" in GitHub Branch Protection
+  csharp-ci-status:
+    runs-on: ubuntu-latest
+    needs: [changes, build-and-test]
+    if: ${{ always() }}
+    steps:
+      - name: Check C# build result
+        run: |
+          if [[ "${{ needs.build-and-test.result }}" == "failure" || "${{ needs.build-and-test.result }}" == "cancelled" ]]; then
+            echo "C# build failed!"
+            exit 1
+          fi
+          echo "C# check passed (or skipped because no C# files changed)."
 
