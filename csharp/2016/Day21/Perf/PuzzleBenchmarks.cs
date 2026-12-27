@@ -14,9 +14,9 @@ public class PuzzleBenchmarks
         _puzzle.Part1();
     }
 
-    //[Benchmark]
-    //public void DoPart2()
-    //{
-    //    _puzzle.Part2();
-    //}
+    [Benchmark]
+    public void DoPart2()
+    {
+        _puzzle.Part2();
+    }
 }
