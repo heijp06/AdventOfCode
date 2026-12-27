@@ -7,7 +7,7 @@ internal class MoveFixedPositionsInstruction(int index1, int index2) : IInstruct
         throw new NotImplementedException();
     }
 
-    public string Unscramble(string password)
+    public string Unscramble(string scrambled)
     {
         throw new NotImplementedException();
     }

@@ -3,5 +3,5 @@
 internal interface IInstruction
 {
     string Scramble(string password);
-    string Unscramble(string password);
+    string Unscramble(string scrambled);
 }

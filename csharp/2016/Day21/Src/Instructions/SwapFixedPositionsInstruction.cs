@@ -7,8 +7,5 @@ internal class SwapFixedPositionsInstruction(int index1, int index2) : IInstruct
         throw new NotImplementedException();
     }
 
-    public string Unscramble(string password)
-    {
-        throw new NotImplementedException();
-    }
+    public string Unscramble(string scrambled) => Scramble(scrambled);
 }

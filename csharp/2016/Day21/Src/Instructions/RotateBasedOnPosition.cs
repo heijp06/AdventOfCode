@@ -7,7 +7,7 @@ internal class RotateBasedOnPosition(char letter) : IInstruction
         throw new NotImplementedException();
     }
 
-    public string Unscramble(string password)
+    public string Unscramble(string scrambled)
     {
         throw new NotImplementedException();
     }

@@ -7,7 +7,7 @@ internal class ReverseFixedPositionsInstruction(int index1, int index2) : IInstr
         throw new NotImplementedException();
     }
 
-    public string Unscramble(string password)
+    public string Unscramble(string scrambled)
     {
         throw new NotImplementedException();
     }
