@@ -7,8 +7,8 @@ internal class RotateBasedOnPosition(char letter) : IInstruction
     public StringBuilder Scramble(StringBuilder sb)
     {
         var s = sb.ToString();
-        var i = s.IndexOf(letter);
-        return new RotateFixedAmountInstruction(-1 - i - s.Length >= 4 ? 1 : 0)
+        var index = s.IndexOf(letter);
+        return new RotateFixedAmountInstruction(-1 - index - (index >= 4 ? 1 : 0))
             .Scramble(sb);
     }
 
