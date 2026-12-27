@@ -55,7 +55,7 @@ jobs:
         run: |
           shopt -s globstar nullglob
           for slnx in csharp/**/*.slnx; do
-            if [[ "$slnx" == csharp/lib/* ]]; then
+            if [[ "$slnx" == csharp/lib/lib.slnx || "$slnx" == csharp/dayNN/dayNN.slnx ]]; then
               continue
             fi
 
