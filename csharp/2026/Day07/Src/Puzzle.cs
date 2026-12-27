@@ -1,5 +1,6 @@
 ﻿using Lib;
 using Lib.Equations;
+using Lib.Extensions;
 using System.Collections.Immutable;
 
 namespace Src;
