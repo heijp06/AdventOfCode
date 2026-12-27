@@ -1,18 +1,13 @@
-﻿using System.Text;
-
-namespace Src.Instructions;
+﻿namespace Src.Instructions;
 
 internal class RotateFixedAmountInstruction(int amount) : IInstruction
 {
-    public StringBuilder Scramble(StringBuilder sb)
+    public string Scramble(string password)
     {
-        amount = ((amount % sb.Length) + sb.Length) % sb.Length;
-        var s = sb.ToString();
-        return new StringBuilder()
-            .Append(s[amount..])
-            .Append(s[..amount]);
+        amount = ((amount % password.Length) + password.Length) % password.Length;
+        return password[amount..] + password[..amount];
     }
 
-    public StringBuilder Unscramble(StringBuilder sb) => new RotateFixedAmountInstruction(-amount)
-        .Scramble(sb);
+    public string Unscramble(string scrambled) => new RotateFixedAmountInstruction(-amount)
+        .Scramble(scrambled);
 }

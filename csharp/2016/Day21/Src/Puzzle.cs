@@ -1,7 +1,6 @@
 ﻿using Lib;
 using Src.Instructions;
 using System.Collections.Immutable;
-using System.Text;
 
 namespace Src;
 
@@ -11,7 +10,7 @@ public class Puzzle(ImmutableList<string> rows)
     {
         return rows
             .Select(Parse)
-            .Aggregate(new StringBuilder(password ?? "abcdefgh"), (acc, instruction) => instruction.Scramble(acc))
+            .Aggregate(password ?? "abcdefgh", (acc, instruction) => instruction.Scramble(acc))
             .ToString();
     }
 
@@ -20,7 +19,7 @@ public class Puzzle(ImmutableList<string> rows)
         return rows
             .Reverse()
             .Select(Parse)
-            .Aggregate(new StringBuilder(scrambled ?? "fbgdceah"), (acc, instruction) => instruction.Unscramble(acc))
+            .Aggregate(scrambled ?? "fbgdceah", (acc, instruction) => instruction.Unscramble(acc))
             .ToString();
     }
 

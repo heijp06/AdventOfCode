@@ -4,11 +4,12 @@ namespace Src.Instructions;
 
 internal class SwapFixedPositionsInstruction(int index1, int index2) : IInstruction
 {
-    public StringBuilder Scramble(StringBuilder sb)
+    public string Scramble(string password)
     {
+        var sb = new StringBuilder(password);
         (sb[index1], sb[index2]) = (sb[index2], sb[index1]);
-        return sb;
+        return sb.ToString();
     }
 
-    public StringBuilder Unscramble(StringBuilder sb) => Scramble(sb);
+    public string Unscramble(string scrambled) => Scramble(scrambled);
 }

@@ -1,15 +1,13 @@
-﻿using System.Text;
-
-namespace Src.Instructions;
+﻿namespace Src.Instructions;
 
 internal class MoveFixedPositionsInstruction(int index1, int index2) : IInstruction
 {
-    public StringBuilder Scramble(StringBuilder sb)
+    public string Scramble(string password)
     {
-        var c = sb[index1];
-        return sb.Remove(index1, 1).Insert(index2, c);
+        var c = password[index1];
+        return password.Remove(index1, 1).Insert(index2, c.ToString());
     }
 
-    public StringBuilder Unscramble(StringBuilder sb) => new MoveFixedPositionsInstruction(index2, index1)
-        .Scramble(sb);
+    public string Unscramble(string scrambled) => new MoveFixedPositionsInstruction(index2, index1)
+        .Scramble(scrambled);
 }
