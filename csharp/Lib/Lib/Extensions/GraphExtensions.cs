@@ -1,7 +1,8 @@
-﻿using Lib.TextWriters;
+﻿using Lib.Graphs;
+using Lib.TextWriters;
 using System.Numerics;
 
-namespace Lib.Graphs;
+namespace Lib.Extensions;
 
 public static class GraphExtensions
 {

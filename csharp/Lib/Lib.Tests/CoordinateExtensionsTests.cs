@@ -1,4 +1,6 @@
-﻿namespace Lib.Tests;
+﻿using Lib.Extensions;
+
+namespace Lib.Tests;
 
 [TestFixture]
 internal class CoordinateExtensionsTests

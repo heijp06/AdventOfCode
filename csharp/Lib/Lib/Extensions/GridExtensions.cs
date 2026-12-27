@@ -1,6 +1,6 @@
 ﻿using System.Collections.Immutable;
 
-namespace Lib;
+namespace Lib.Extensions;
 
 public static class GridExtensions
 {

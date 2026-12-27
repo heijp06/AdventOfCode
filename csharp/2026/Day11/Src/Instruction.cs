@@ -1,4 +1,4 @@
-﻿using Lib;
+﻿using Lib.Extensions;
 using Lib.Ranges;
 using System.Collections.Immutable;
 
