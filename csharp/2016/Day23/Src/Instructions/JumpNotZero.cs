@@ -9,4 +9,5 @@ internal class JumpNotZero(Computer computer, IArgument argument1, IArgument arg
         if (argument1.GetValue() != 0)
             computer.PC += argument2.GetValue() - 1;
     }
+    public override string ToString() => $"jnz {argument1} {argument2}";
 }

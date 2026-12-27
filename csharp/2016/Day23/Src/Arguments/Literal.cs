@@ -6,4 +6,5 @@ internal class Literal(int value) : IArgument
     public void SetValue(int value)
     {
     }
+    public override string ToString() => value.ToString();
 }
