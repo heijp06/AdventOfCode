@@ -1,0 +1,54 @@
+name: Advent of Code C# CI build
+
+on:
+  push:
+    branches: [ "master" ]
+    paths:
+      - 'csharp/**'
+      - '.github/workflows/dotnet-ci.yml'
+  pull_request:
+    branches: [ "master" ]
+    paths:
+      - 'csharp/**'
+      - '.github/workflows/dotnet-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            9.0.x
+            10.0.x
+
+      - name: Build and Test Shared Library
+        run: |
+          shopt -s globstar nullglob
+          for lib in csharp/lib/**/*.slnx; do
+            echo "=========================================="
+            echo "Building & Testing Shared Lib: $lib"
+            echo "=========================================="
+            dotnet test "$lib" --configuration Release --verbosity normal
+          done
+
+      - name: Build and Test Year Solutions
+        run: |
+          shopt -s globstar nullglob
+          for slnx in csharp/**/*.slnx; do
+            if [[ "$slnx" == csharp/lib/* ]]; then
+              continue
+            fi
+
+            echo "=========================================="
+            echo "Building & Testing: $slnx"
+            echo "=========================================="
+            dotnet test "$slnx" --configuration Release --verbosity normal
+          done
+
