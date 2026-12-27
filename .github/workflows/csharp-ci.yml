@@ -1,0 +1,81 @@
+name: Advent of Code C# CI build
+
+on:
+  push:
+    branches: [ "master" ]
+    paths:
+      - 'csharp/**'
+      - '.github/workflows/csharp-ci.yml'
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      csharp: ${{ steps.filter.outputs.csharp }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            csharp:
+              - 'csharp/**'
+              - '.github/workflows/csharp-ci.yml'
+
+  build-and-test:
+    needs: changes
+    if: ${{ github.event_name != 'pull_request' || needs.changes.outputs.csharp == 'true' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            9.0.x
+            10.0.x
+
+      - name: Build and Test Shared Library
+        run: |
+          shopt -s globstar nullglob
+          for lib in csharp/lib/**/*.slnx; do
+            echo "=========================================="
+            echo "Building & Testing Shared Lib: $lib"
+            echo "=========================================="
+            dotnet test "$lib" --configuration Release --verbosity normal
+          done
+
+      - name: Build and Test Year Solutions
+        run: |
+          shopt -s globstar nullglob
+          for slnx in csharp/**/*.slnx; do
+            if [[ "$slnx" == csharp/lib/* ]]; then
+              continue
+            fi
+
+            echo "=========================================="
+            echo "Building & Testing: $slnx"
+            echo "=========================================="
+            dotnet test "$slnx" --configuration Release --verbosity normal
+          done
+
+  # Single status check to mark as "Required" in GitHub Branch Protection
+  csharp-ci-status:
+    runs-on: ubuntu-latest
+    needs: [changes, build-and-test]
+    if: ${{ always() }}
+    steps:
+      - name: Check C# build result
+        run: |
+          if [[ "${{ needs.build-and-test.result }}" == "failure" || "${{ needs.build-and-test.result }}" == "cancelled" ]]; then
+            echo "C# build failed!"
+            exit 1
+          fi
+          echo "C# check passed (or skipped because no C# files changed)."
+
