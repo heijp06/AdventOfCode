@@ -52,7 +52,7 @@ public class Puzzle(ImmutableList<string> rows)
             "b" => new RegisterB(computer),
             "c" => new RegisterC(computer),
             "d" => new RegisterD(computer),
-            _ => new Literal(argument.Ints().First()),
+            _ => new Literal(argument.Ints(true).First()),
         };
     }
 }
