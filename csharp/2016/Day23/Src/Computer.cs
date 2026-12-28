@@ -1,4 +1,5 @@
-﻿using Src.Instructions;
+﻿using Lib.TextWriters;
+using Src.Instructions;
 
 namespace Src;
 
@@ -13,4 +14,27 @@ internal class Computer()
     public List<IInstruction> Instructions { get; } = [];
     public bool Halted => PC >= Instructions.Count;
     public void Step() => Instructions[PC++].Execute();
+    internal void Dump()
+    {
+        using var writer = new ConsoleAndDebugWriter();
+        var me = ToString();
+        string line = new('-', me.Length);
+        writer.WriteLine(line);
+        writer.WriteLine(me);
+        writer.WriteLine(line);
+        if (Halted)
+        {
+            writer.WriteLine("HALTED");
+        }
+        else
+        {
+            for (int i = 0; i < Instructions.Count; i++)
+            {
+                writer.Write(i == PC ? "> " : "  ");
+                writer.Write($"{i,2} ");
+                writer.WriteLine(Instructions[i]);
+            }
+        }
+        writer.WriteLine(line);
+    }
 }
