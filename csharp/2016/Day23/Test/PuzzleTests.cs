@@ -49,7 +49,7 @@ public class PuzzleTests
     }
 
     [Test]
-    public void TriggerBug()
+    public void ProgramCounterIsIncreasedBeforeToggle()
     {
         var puzzle = new Puzzle([
             "tgl a",
@@ -70,5 +70,15 @@ public class PuzzleTests
         ]);
 
         Assert.That(puzzle.Part1(-1), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void AllowNegativeLiterals()
+    {
+        var puzzle = new Puzzle([
+            "cpy -1 a"
+        ]);
+
+        Assert.That(puzzle.Part1(0), Is.EqualTo(-1));
     }
 }
