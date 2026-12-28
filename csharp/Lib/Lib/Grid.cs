@@ -1,9 +1,10 @@
 ﻿using Lib.TextWriters;
+using System.Collections;
 using System.Runtime.InteropServices;
 
 namespace Lib;
 
-public class Grid
+public class Grid : IEnumerable<(Coordinate Coordinate, char Char)>
 {
     public Grid(IEnumerable<string> rows)
     {
@@ -74,4 +75,13 @@ public class Grid
             for (int column = 0; column < Width; column++)
                 callback(row, column);
     }
+
+    public IEnumerator<(Coordinate Coordinate, char Char)> GetEnumerator()
+    {
+        for (int row = 0; row < Height; row++)
+            for (int column = 0; column < Width; column++)
+                yield return ((row, column), _matrix[row, column]);
+    }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
