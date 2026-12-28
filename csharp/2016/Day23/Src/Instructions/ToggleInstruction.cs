@@ -6,7 +6,7 @@ internal class ToggleInstruction(Computer computer, IArgument argument) : IInstr
 {
     public void Execute()
     {
-        var index = computer.PC + argument.GetValue();
+        var index = computer.PC + argument.GetValue() - 1;
         var instructions = computer.Instructions;
         if (index >= 0 && index < instructions.Count)
             computer.Instructions[index] = instructions[index].Toggle();

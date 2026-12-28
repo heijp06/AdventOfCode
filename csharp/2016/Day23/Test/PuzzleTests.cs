@@ -69,6 +69,6 @@ public class PuzzleTests
             "tgl a",
         ]);
 
-        Assert.That(puzzle.Part1(-1), Is.EqualTo(0));
+        Assert.That(puzzle.Part1(-1), Is.EqualTo(1));
     }
 }
