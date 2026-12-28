@@ -2,7 +2,7 @@
 
 namespace Lib;
 
-internal class Calc
+public class Calc
 {
     public static TNumber GreatestCommonDivisor<TNumber>(TNumber a, TNumber b)
         where TNumber : IBinaryInteger<TNumber>
@@ -22,4 +22,15 @@ internal class Calc
     public static TNumber LeastCommonMultiple<TNumber>(TNumber a, TNumber b)
         where TNumber : IBinaryInteger<TNumber>
         => a * b / GreatestCommonDivisor(a, b);
+
+    public static TNumber Faculty<TNumber>(TNumber a)
+        where TNumber : IBinaryInteger<TNumber>
+    {
+        if (a <= TNumber.One)
+            return TNumber.One;
+        var result = a;
+        while (a-- > TNumber.One)
+            result *= a;
+        return result;
+    }
 }

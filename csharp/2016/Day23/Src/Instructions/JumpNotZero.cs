@@ -1,0 +1,14 @@
+﻿using Src.Arguments;
+
+namespace Src.Instructions;
+
+internal class JumpNotZero(Computer computer, IArgument argument1, IArgument argument2) : IInstruction
+{
+    public void Execute()
+    {
+        if (argument1.GetValue() != 0)
+            computer.PC += argument2.GetValue() - 1;
+    }
+    public IInstruction Toggle() => new Copy(computer, argument1, argument2);
+    public override string ToString() => $"jnz {argument1} {argument2}";
+}
