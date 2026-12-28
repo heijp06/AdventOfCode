@@ -36,6 +36,11 @@ public static class EnumerableExtensions
         public IEnumerable<IEnumerable<TSource>> Combinations(int n)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(n);
+            return sequence.Combinations(0, n);
+        }
+
+        private IEnumerable<IEnumerable<TSource>> Combinations(int start, int n)
+        {
             if (n == 0)
             {
                 yield return [];
@@ -43,14 +48,9 @@ public static class EnumerableExtensions
             }
 
             ImmutableArray<TSource> items = [.. sequence];
-            for (var i = 0; i <= items.Length - n; i++)
-            {
-                var item = items[i];
-                foreach (var tail in items[(i + 1)..].Combinations(n - 1))
-                {
-                    yield return [item, .. tail];
-                }
-            }
+            for (var i = start; i <= items.Length - n; i++)
+                foreach (var tail in items.Combinations(i + 1, n - 1))
+                    yield return [items[i], .. tail];
         }
     }
 }
