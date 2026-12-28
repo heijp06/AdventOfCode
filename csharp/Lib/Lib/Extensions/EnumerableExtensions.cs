@@ -1,4 +1,6 @@
-﻿namespace Lib.Extensions;
+﻿using System.Collections.Immutable;
+
+namespace Lib.Extensions;
 
 public static class EnumerableExtensions
 {
@@ -29,6 +31,26 @@ public static class EnumerableExtensions
                 throw new InvalidOperationException();
 
             return (result1!, result2!);
+        }
+
+        public IEnumerable<IEnumerable<TSource>> Combinations(int n)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(n);
+            if (n == 0)
+            {
+                yield return [];
+                yield break;
+            }
+
+            ImmutableArray<TSource> items = [.. sequence];
+            for (var i = 0; i <= items.Length - n; i++)
+            {
+                var item = items[i];
+                foreach (var tail in items[(i + 1)..].Combinations(n - 1))
+                {
+                    yield return [item, .. tail];
+                }
+            }
         }
     }
 }
