@@ -9,17 +9,24 @@ public class Puzzle(ImmutableList<string> rows)
 {
     public int Part1(int a = 7)
     {
-        var computer = Parse(a);
-
-        while (!computer.Halted)
-            computer.Step();
-
-        return computer.A;
+        return Solve(a);
     }
 
     public int Part2()
     {
-        return -1;
+        return Solve(12);
+    }
+
+    private int Solve(int a)
+    {
+        var computer = Parse(a);
+
+        while (!computer.Halted)
+        {
+            computer.Step();
+        }
+
+        return computer.A;
     }
 
     private Computer Parse(int a)
