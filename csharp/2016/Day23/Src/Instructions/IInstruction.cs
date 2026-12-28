@@ -2,5 +2,6 @@
 
 internal interface IInstruction
 {
-    public void Execute();
+    void Execute();
+    IInstruction Toggle();
 }

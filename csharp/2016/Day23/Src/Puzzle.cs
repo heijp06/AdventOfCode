@@ -34,7 +34,7 @@ public class Puzzle(ImmutableList<string> rows)
     {
         return line[0] switch
         {
-            'c' => new Copy(GetArgument(computer, line, 1), GetArgument(computer, line, 2)),
+            'c' => new Copy(computer, GetArgument(computer, line, 1), GetArgument(computer, line, 2)),
             'i' => new Increment(GetArgument(computer, line, 1)),
             'd' => new Decrement(GetArgument(computer, line, 1)),
             'j' => new JumpNotZero(computer, GetArgument(computer, line, 1), GetArgument(computer, line, 2)),
