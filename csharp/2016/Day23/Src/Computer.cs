@@ -37,4 +37,10 @@ internal class Computer()
         }
         writer.WriteLine(line);
     }
+
+    internal void DumpAt(int pc)
+    {
+        if (PC == pc)
+            Dump();
+    }
 }

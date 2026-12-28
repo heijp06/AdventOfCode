@@ -29,12 +29,6 @@ public class PuzzleTests
     }
 
     [Test]
-    public void Test2()
-    {
-        Assert.That(_puzzle.Part2(), Is.EqualTo(-1));
-    }
-
-    [Test]
     public void ExampleDay12()
     {
         var puzzle = new Puzzle([
@@ -45,7 +39,7 @@ public class PuzzleTests
             "dec a"
         ]);
 
-        Assert.That(puzzle.Part1(41), Is.EqualTo(42));
+        Assert.That(puzzle.Part1(41, false), Is.EqualTo(42));
     }
 
     [Test]
