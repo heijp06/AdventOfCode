@@ -1,7 +1,7 @@
 ﻿using Lib.Extensions;
 using System.Collections.Immutable;
 
-namespace Lib.Tests;
+namespace Lib.Tests.Extensions;
 
 [TestFixture]
 internal class GridExtensionsTests

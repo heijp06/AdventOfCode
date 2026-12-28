@@ -52,5 +52,22 @@ public static class EnumerableExtensions
                 foreach (var tail in items.Combinations(i + 1, n - 1))
                     yield return [items[i], .. tail];
         }
+
+        public IEnumerable<IEnumerable<TSource>> Permutations()
+        {
+            ImmutableArray<TSource> items = [.. sequence];
+            if (items.Length == 0)
+            {
+                yield return [];
+                yield break;
+            }
+
+            for (var i = 0; i < items.Length; i++)
+            {
+                ImmutableArray<TSource> newItems = [.. items[..i], .. items[(i + 1)..]];
+                foreach (var permutation in newItems.Permutations())
+                    yield return [items[i], .. permutation];
+            }
+        }
     }
 }

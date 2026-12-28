@@ -1,6 +1,6 @@
 ﻿using Lib.Extensions;
 
-namespace Lib.Tests;
+namespace Lib.Tests.Extensions;
 
 public class Tests
 {
