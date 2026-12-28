@@ -34,18 +34,31 @@ public class Puzzle(ImmutableList<string> rows)
         var start = coordinates[0];
         var rest = coordinates[1..];
         var result = int.MaxValue;
+        var lengths = new Dictionary<(Coordinate, Coordinate), int>();
         foreach (var permutation in rest.Permutations())
         {
             ImmutableArray<Coordinate> sequence = [start, .. permutation];
             var distance = 0;
-            for (int i = 0; i < sequence.Length - 1; i++)
+            for (var i = 0; i < sequence.Length - 1; i++)
             {
-                graph.TryGetShortestRoute(sequence[i], sequence[i + 1], out var length);
+                Coordinate coord1 = sequence[i];
+                Coordinate coord2 = sequence[i + 1];
+                if (!lengths.TryGetValue((coord1, coord2), out var length))
+                {
+                    graph.TryGetShortestRoute(coord1, coord2, out length);
+                    lengths[(coord1, coord2)] = length;
+                }
                 distance += length;
             }
             if (!part1)
             {
-                graph.TryGetShortestRoute(sequence[0], sequence[^1], out var length);
+                Coordinate coord1 = sequence[0];
+                Coordinate coord2 = sequence[^1];
+                if (!lengths.TryGetValue((coord1, coord2), out var length))
+                {
+                    graph.TryGetShortestRoute(coord1, coord2, out length);
+                    lengths[(coord1, coord2)] = length;
+                }
                 distance += length;
             }
             result = Math.Min(result, distance);
