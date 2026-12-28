@@ -47,4 +47,28 @@ public class PuzzleTests
 
         Assert.That(puzzle.Part1(41), Is.EqualTo(42));
     }
+
+    [Test]
+    public void TriggerBug()
+    {
+        var puzzle = new Puzzle([
+            "tgl a",
+            "inc a",
+        ]);
+
+        Assert.That(puzzle.Part1(1), Is.EqualTo(0));
+    }
+
+    [Test]
+    public void RangeCheck()
+    {
+        var puzzle = new Puzzle([
+            "tgl a",
+            "inc a",
+            "inc a",
+            "tgl a",
+        ]);
+
+        Assert.That(puzzle.Part1(-1), Is.EqualTo(0));
+    }
 }
