@@ -9,11 +9,10 @@ public class Puzzle(ImmutableList<string> rows)
 {
     public int Part1(int a = 7)
     {
-        var computer = new Computer();
-        var instructions = Parse(computer, a);
+        var computer = Parse(a);
 
-        while (computer.PC < instructions.Count)
-            instructions[computer.PC++].Execute();
+        while (!computer.Halted)
+            computer.Step();
 
         return computer.A;
     }
@@ -23,10 +22,12 @@ public class Puzzle(ImmutableList<string> rows)
         return -1;
     }
 
-    private ImmutableList<IInstruction> Parse(Computer computer, int a)
+    private Computer Parse(int a)
     {
-        ImmutableList<string> code = [$"cpy {a} a", .. rows];
-        return [.. code.Select(line => Parse(computer, line))];
+        var computer = new Computer();
+        List<string> code = [$"cpy {a} a", .. rows];
+        computer.Instructions.AddRange([.. code.Select(line => Parse(computer, line))]);
+        return computer;
     }
 
     private static IInstruction Parse(Computer computer, string line)
