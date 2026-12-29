@@ -30,14 +30,10 @@ public class Computer()
     }
     public void Load(IEnumerable<string> code)
     {
-        Reset();
-        Instructions.AddRange([.. code.Select(line => Parse(this, line))]);
-    }
-
-    public void Reset()
-    {
+        PC = 0;
         _registers.Clear();
         Instructions.Clear();
+        Instructions.AddRange([.. code.Select(line => Parse(this, line))]);
     }
 
     private static IInstruction Parse(Computer computer, string line)

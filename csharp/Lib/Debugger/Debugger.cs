@@ -9,6 +9,7 @@ internal class Debugger
 {
     public ImmutableArray<ICommand> Commands { get; }
     public HashSet<int> Breakpoints = [];
+    private string _file;
     private readonly IStyle _style = new Default();
     public Debugger()
     {
@@ -20,7 +21,8 @@ internal class Debugger
             new HelpCommand(this),
             new QuitCommand(this),
             new LoadCommand(this),
-            _stepCommand
+            _stepCommand,
+            new RunCommand(this),
         ];
     }
 
@@ -54,9 +56,12 @@ internal class Debugger
 
     public void Load(string file)
     {
+        _file = file;
         Computer.Load(File.ReadAllLines(file));
         DrawState();
     }
+
+    public void Reload() => Load(_file);
 
     public void DrawState()
     {

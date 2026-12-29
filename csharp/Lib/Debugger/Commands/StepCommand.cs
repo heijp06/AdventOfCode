@@ -15,7 +15,7 @@ internal class StepCommand(Debugger debugger) : Command(debugger)
         }
 
         if (Computer.Halted)
-            Computer.Reset();
+            Debugger.Reload();
         Computer.Step();
         Debugger.DrawState();
     }
