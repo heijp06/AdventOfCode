@@ -9,9 +9,11 @@ internal class Debugger
 {
     private readonly Computer _computer;
     public ImmutableArray<ICommand> Commands { get; }
+    public HashSet<int> Breakpoints = [];
     private readonly IStyle _style = new Default();
     public Debugger()
     {
+        Console.ForegroundColor = _style.Input;
         Banner();
         _computer = new Computer();
         Commands = [
@@ -48,6 +50,34 @@ internal class Debugger
     public void Load(string file)
     {
         _computer.Load(File.ReadAllLines(file));
+        DrawState();
+    }
+
+    private void DrawState()
+    {
+        var current = Console.ForegroundColor;
+        Console.ForegroundColor = _style.Computer;
+
+        var computer = _computer.ToString();
+        var dashes = new string('-', computer.Length);
+        Console.WriteLine(dashes);
+        Console.WriteLine(computer);
+        Console.WriteLine(dashes);
+
+        for (int i = 0; i < _computer.Instructions.Count; i++)
+        {
+            var breakpoint = Breakpoints.Contains(i) ? "+" : " ";
+            var caret = i == _computer.PC ? ">" : " ";
+            var instruction = _computer.Instructions[i];
+            Console.Write($"{breakpoint} {caret} ");
+            Console.ForegroundColor = i == _computer.PC ? _style.CurrentLine : _style.Computer;
+            Console.WriteLine(instruction);
+            Console.ForegroundColor = _style.Computer;
+        }
+
+        Console.WriteLine(dashes);
+
+        Console.ForegroundColor = current;
     }
 
     public void Start()
