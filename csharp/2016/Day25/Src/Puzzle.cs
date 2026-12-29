@@ -6,11 +6,10 @@ public class Puzzle(ImmutableList<string> rows)
 {
     public int Part1()
     {
-        var min = 4 * 633;
-        var result = 0;
-        while (result < min)
-            result = result * 4 + 2;
-        return result - min;
+        _ = rows;
+        const int min = 4 * 633;
+        var n = (int)Math.Ceiling(Math.Log2(3 * min / 2 + 1) / 2);
+        return 2 * ((int)Math.Pow(4, n) - 1) / 3 - min;
     }
 
     public int Part2()
