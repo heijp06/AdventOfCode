@@ -30,10 +30,16 @@ public class Computer()
     }
     public void Load(IEnumerable<string> code)
     {
-        _registers.Clear();
-        Instructions.Clear();
+        Reset();
         Instructions.AddRange([.. code.Select(line => Parse(this, line))]);
     }
+
+    public void Reset()
+    {
+        _registers.Clear();
+        Instructions.Clear();
+    }
+
     private static IInstruction Parse(Computer computer, string line)
     {
         return line[0] switch
@@ -92,9 +98,6 @@ public class Computer()
     public void Run()
     {
         while (!Halted)
-        {
-            Dump();
             Step();
-        }
     }
 }

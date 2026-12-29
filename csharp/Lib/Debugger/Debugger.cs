@@ -7,7 +7,6 @@ namespace Debugger;
 
 internal class Debugger
 {
-    private readonly Computer _computer;
     public ImmutableArray<ICommand> Commands { get; }
     public HashSet<int> Breakpoints = [];
     private readonly IStyle _style = new Default();
@@ -15,11 +14,13 @@ internal class Debugger
     {
         Console.ForegroundColor = _style.Input;
         Banner();
-        _computer = new Computer();
+        Computer = new Computer();
+        _stepCommand = new StepCommand(this);
         Commands = [
             new HelpCommand(this),
             new QuitCommand(this),
-            new LoadCommand(this)
+            new LoadCommand(this),
+            _stepCommand
         ];
     }
 
@@ -39,6 +40,10 @@ internal class Debugger
 
     public bool Stop { get; set; }
 
+    public Computer Computer { get; }
+
+    private readonly StepCommand _stepCommand;
+
     public void Error(string? message = null)
     {
         var current = Console.ForegroundColor;
@@ -49,28 +54,28 @@ internal class Debugger
 
     public void Load(string file)
     {
-        _computer.Load(File.ReadAllLines(file));
+        Computer.Load(File.ReadAllLines(file));
         DrawState();
     }
 
-    private void DrawState()
+    public void DrawState()
     {
         var current = Console.ForegroundColor;
         Console.ForegroundColor = _style.Computer;
 
-        var computer = _computer.ToString();
+        var computer = Computer.ToString();
         var dashes = new string('-', computer.Length);
         Console.WriteLine(dashes);
         Console.WriteLine(computer);
         Console.WriteLine(dashes);
 
-        for (int i = 0; i < _computer.Instructions.Count; i++)
+        for (int i = 0; i < Computer.Instructions.Count; i++)
         {
             var breakpoint = Breakpoints.Contains(i) ? "+" : " ";
-            var caret = i == _computer.PC ? ">" : " ";
-            var instruction = _computer.Instructions[i];
+            var caret = i == Computer.PC ? ">" : " ";
+            var instruction = Computer.Instructions[i];
             Console.Write($"{breakpoint} {caret} ");
-            Console.ForegroundColor = i == _computer.PC ? _style.CurrentLine : _style.Computer;
+            Console.ForegroundColor = i == Computer.PC ? _style.CurrentLine : _style.Computer;
             Console.WriteLine(instruction);
             Console.ForegroundColor = _style.Computer;
         }
@@ -87,7 +92,7 @@ internal class Debugger
             Console.Write("> ");
             var input = Console.ReadLine()?.Trim() ?? string.Empty;
             var tokens = input.Split(' ').ToImmutableArray();
-            var command = FindCommand(tokens);
+            var command = string.IsNullOrEmpty(input) ? _stepCommand : FindCommand(tokens);
             if (command != null)
                 command.Execute(tokens);
             else
