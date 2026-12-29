@@ -10,4 +10,6 @@ internal abstract class Command(Debugger debugger) : ICommand
     public abstract void Execute(ImmutableArray<string> tokens);
     public virtual void Help(ImmutableArray<string> tokens) =>
         Debugger.Information($"There is no specific help for {tokens[0]}");
+    protected void Error(string message) => Debugger.Error(message);
+    protected void Information(string message) => Debugger.Information(message);
 }

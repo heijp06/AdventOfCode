@@ -10,7 +10,7 @@ internal class QuitCommand(Debugger debugger) : Command(debugger)
     {
         if (tokens.Length > 1)
         {
-            Debugger.Error($"{Names[0]} expects no arguments.");
+            Error($"{Names[0]} expects no arguments.");
             return;
         }
         Debugger.Stop = true;

@@ -16,7 +16,8 @@ internal class Debugger
         _computer = new Computer();
         Commands = [
             new HelpCommand(this),
-            new QuitCommand(this)
+            new QuitCommand(this),
+            new LoadCommand(this)
         ];
     }
 

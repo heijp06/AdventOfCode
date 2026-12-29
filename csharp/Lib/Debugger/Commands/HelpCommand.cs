@@ -21,7 +21,7 @@ internal class HelpCommand(Debugger debugger) : Command(debugger)
     {
         var command = Debugger.FindCommand(tokens);
         if (command == null)
-            Debugger.Error($"Unknown command {tokens[0]}");
+            Error($"Unknown command {tokens[0]}");
         else
             command.Help(tokens);
     }
@@ -35,6 +35,6 @@ internal class HelpCommand(Debugger debugger) : Command(debugger)
     private void GetBasicHelp(ICommand command)
     {
         var names = string.Join(", ", command.Names) + ":";
-        Debugger.Information($"{names,-30} {command.Description}");
+        Information($"{names,-30} {command.Description}");
     }
 }
