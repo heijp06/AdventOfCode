@@ -1,11 +1,11 @@
-﻿using Lib.Extensions;
+﻿using Lib.Computers.Arguments;
+using Lib.Computers.Instructions;
+using Lib.Extensions;
 using Lib.TextWriters;
-using Src.Arguments;
-using Src.Instructions;
 
-namespace Src;
+namespace Lib.Computers;
 
-internal class Computer()
+public class Computer()
 {
     public int A { get; set; }
     public int B { get; set; }
@@ -79,5 +79,11 @@ internal class Computer()
     {
         if (PC > pc)
             Dump();
+    }
+
+    public void Run()
+    {
+        while (!Halted)
+            Step();
     }
 }

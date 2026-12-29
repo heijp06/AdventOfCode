@@ -1,4 +1,4 @@
-﻿namespace Src.Arguments;
+﻿namespace Lib.Computers.Arguments;
 
 internal class RegisterD(Computer computer) : IArgument
 {
