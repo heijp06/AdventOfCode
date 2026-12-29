@@ -25,42 +25,28 @@ public class Puzzle(ImmutableList<string> rows)
             .OrderBy(item => item.Char)
             .Select(item => item.Coordinate)
             .ToImmutableArray();
-        var graph = coordinates
-            .Combinations(2)
-            .Aggregate(new Graph<Coordinate, int>.Builder(), (acc, coords) =>
-                acc.AddEdge(coords.First(), coords.Last(), grid.GetDistance(coords.First(), coords.Last())))
-            .ToGraph();
+        var radix = coordinates.Length;
+        var lengths = new int[radix * radix];
+        foreach (var indexes in Enumerable.Range(0, radix).Combinations(2))
+        {
+            var index1 = indexes.First();
+            var index2 = indexes.Last();
+            var length = grid.GetDistance(coordinates[index1], coordinates[index2]);
+            lengths[radix * index1 + index2] = length;
+            lengths[radix * index2 + index1] = length;
+        }
 
         var start = coordinates[0];
         var rest = coordinates[1..];
         var result = int.MaxValue;
-        var lengths = new Dictionary<(Coordinate, Coordinate), int>();
-        foreach (var permutation in rest.Permutations())
+        foreach (var permutation in Enumerable.Range(1, radix - 1).Permutations())
         {
-            ImmutableArray<Coordinate> sequence = [start, .. permutation];
+            ImmutableArray<int> sequence = [0, .. permutation];
             var distance = 0;
             for (var i = 0; i < sequence.Length - 1; i++)
-            {
-                Coordinate coord1 = sequence[i];
-                Coordinate coord2 = sequence[i + 1];
-                if (!lengths.TryGetValue((coord1, coord2), out var length))
-                {
-                    graph.TryGetShortestRoute(coord1, coord2, out length);
-                    lengths[(coord1, coord2)] = length;
-                }
-                distance += length;
-            }
+                distance += lengths[radix * sequence[i] + sequence[i + 1]];
             if (!part1)
-            {
-                Coordinate coord1 = sequence[0];
-                Coordinate coord2 = sequence[^1];
-                if (!lengths.TryGetValue((coord1, coord2), out var length))
-                {
-                    graph.TryGetShortestRoute(coord1, coord2, out length);
-                    lengths[(coord1, coord2)] = length;
-                }
-                distance += length;
-            }
+                distance += lengths[radix * sequence[0] + sequence[^1]];
             result = Math.Min(result, distance);
         }
 
