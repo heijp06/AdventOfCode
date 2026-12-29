@@ -9,7 +9,7 @@ internal class Debugger
 {
     public ImmutableArray<ICommand> Commands { get; }
     public HashSet<int> Breakpoints = [];
-    private string _file;
+    private string? _file;
     private readonly IStyle _style = new Default();
     public Debugger()
     {
@@ -23,6 +23,7 @@ internal class Debugger
             new LoadCommand(this),
             _stepCommand,
             new RunCommand(this),
+            new BreakpointCommand(this)
         ];
     }
 
@@ -79,7 +80,7 @@ internal class Debugger
             var breakpoint = Breakpoints.Contains(i) ? "+" : " ";
             var caret = i == Computer.PC ? ">" : " ";
             var instruction = Computer.Instructions[i];
-            Console.Write($"{breakpoint} {caret} ");
+            Console.Write($"{i,2} {breakpoint} {caret} ");
             Console.ForegroundColor = i == Computer.PC ? _style.CurrentLine : _style.Computer;
             Console.WriteLine(instruction);
             Console.ForegroundColor = _style.Computer;

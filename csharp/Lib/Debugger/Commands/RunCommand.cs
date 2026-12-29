@@ -19,8 +19,12 @@ internal class RunCommand(Debugger debugger) : Command(debugger)
             Debugger.Reload();
             return;
         }
-        while (!Computer.Halted)
+
+        do
+        {
             Computer.Step();
+        } while (!Computer.Halted && !Breakpoints.Contains(Computer.PC));
+
         Debugger.DrawState();
     }
 }
