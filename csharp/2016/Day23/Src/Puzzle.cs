@@ -47,6 +47,7 @@ public class Puzzle(ImmutableList<string> rows)
             'd' => new Decrement(GetArgument(computer, line, 1)),
             'j' => new JumpNotZero(computer, GetArgument(computer, line, 1), GetArgument(computer, line, 2)),
             't' => new ToggleInstruction(computer, GetArgument(computer, line, 1)),
+            'o' => new Out(GetArgument(computer, line, 1)),
             _ => throw new NotImplementedException(),
         };
     }

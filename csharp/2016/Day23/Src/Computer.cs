@@ -43,4 +43,10 @@ internal class Computer()
         if (PC == pc)
             Dump();
     }
+
+    internal void DumpAfter(int pc)
+    {
+        if (PC > pc)
+            Dump();
+    }
 }
