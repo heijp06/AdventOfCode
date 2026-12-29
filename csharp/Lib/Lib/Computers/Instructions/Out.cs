@@ -1,7 +1,7 @@
-﻿using Lib.TextWriters;
-using Src.Arguments;
+﻿using Lib.Computers.Arguments;
+using Lib.TextWriters;
 
-namespace Src.Instructions;
+namespace Lib.Computers.Instructions;
 
 internal class Out(IArgument argument) : IInstruction
 {

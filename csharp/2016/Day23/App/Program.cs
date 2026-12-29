@@ -10,7 +10,7 @@ internal static class Program
     {
         var puzzle = new Puzzle(Input.Rows());
 
-        DoPart(1, () => puzzle.Part1());
+        DoPart(1, () => puzzle.Part1(5));
         DoPart(2, () => puzzle.Part2());
     }
 

@@ -1,6 +1,6 @@
-﻿using Src.Arguments;
+﻿using Lib.Computers.Arguments;
 
-namespace Src.Instructions;
+namespace Lib.Computers.Instructions;
 
 internal class Increment(IArgument argument) : IInstruction
 {

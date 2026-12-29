@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "Debugger": {
+      "commandName": "Project",
+      "commandLineArgs": "C:\\git\\aoc\\data\\2016\\day23.txt",
+      "workingDirectory": "C:\\git\\aoc\\data\\2016\\"
+    }
+  }
+}
