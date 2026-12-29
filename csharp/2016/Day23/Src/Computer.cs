@@ -1,4 +1,6 @@
-﻿using Lib.TextWriters;
+﻿using Lib.Extensions;
+using Lib.TextWriters;
+using Src.Arguments;
 using Src.Instructions;
 
 namespace Src;
@@ -13,6 +15,37 @@ internal class Computer()
     public override string ToString() => $"A={A} B={B} C={C} D={D} PC={PC}";
     public List<IInstruction> Instructions { get; } = [];
     public bool Halted => PC >= Instructions.Count;
+    public static Computer Parse(IEnumerable<string> code)
+    {
+        var computer = new Computer();
+        computer.Instructions.AddRange([.. code.Select(line => Parse(computer, line))]);
+        return computer;
+    }
+    private static IInstruction Parse(Computer computer, string line)
+    {
+        return line[0] switch
+        {
+            'c' => new Copy(computer, GetArgument(computer, line, 1), GetArgument(computer, line, 2)),
+            'i' => new Increment(GetArgument(computer, line, 1)),
+            'd' => new Decrement(GetArgument(computer, line, 1)),
+            'j' => new JumpNotZero(computer, GetArgument(computer, line, 1), GetArgument(computer, line, 2)),
+            't' => new ToggleInstruction(computer, GetArgument(computer, line, 1)),
+            'o' => new Out(GetArgument(computer, line, 1)),
+            _ => throw new NotImplementedException(),
+        };
+    }
+    private static IArgument GetArgument(Computer computer, string line, int number)
+    {
+        var argument = line.Split(' ')[number];
+        return argument switch
+        {
+            "a" => new RegisterA(computer),
+            "b" => new RegisterB(computer),
+            "c" => new RegisterC(computer),
+            "d" => new RegisterD(computer),
+            _ => new Literal(argument.Ints(true).First()),
+        };
+    }
     public void Step() => Instructions[PC++].Execute();
     internal void Dump()
     {
@@ -37,13 +70,11 @@ internal class Computer()
         }
         writer.WriteLine(line);
     }
-
     internal void DumpAt(int pc)
     {
         if (PC == pc)
             Dump();
     }
-
     internal void DumpAfter(int pc)
     {
         if (PC > pc)
