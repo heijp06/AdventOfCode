@@ -24,27 +24,26 @@ public class Puzzle(ImmutableList<string> rows)
             .OrderBy(item => item.Char)
             .Select(item => item.Coordinate)
             .ToImmutableArray();
-        var lengths = new Dictionary<(Coordinate, Coordinate), int>();
-        foreach (var coords in coordinates.Combinations(2))
+        var radix = coordinates.Length;
+        var lengths = new Dictionary<int, int>();
+        foreach (var indexes in Enumerable.Range(0, radix).Combinations(2))
         {
-            var coord1 = coords.First();
-            var coord2 = coords.Last();
-            var length = grid.GetDistance(coord1, coord2);
-            lengths[(coord1, coord2)] = length;
-            lengths[(coord2, coord1)] = length;
+            var index1 = indexes.First();
+            var index2 = indexes.Last();
+            var length = grid.GetDistance(coordinates[index1], coordinates[index2]);
+            lengths[radix * index1 + index2] = length;
+            lengths[radix * index2 + index1] = length;
         }
 
-        var start = coordinates[0];
-        var rest = coordinates[1..];
         var result = int.MaxValue;
-        foreach (var permutation in rest.Permutations())
+        foreach (var permutation in Enumerable.Range(1, radix - 1).Permutations())
         {
-            ImmutableArray<Coordinate> sequence = [start, .. permutation];
+            ImmutableArray<int> sequence = [0, .. permutation];
             var distance = 0;
             for (var i = 0; i < sequence.Length - 1; i++)
-                distance += lengths[(sequence[i], sequence[i + 1])];
+                distance += lengths[radix * sequence[i] + sequence[i + 1]];
             if (!part1)
-                distance += lengths[(sequence[0], sequence[^1])];
+                distance += lengths[radix * sequence[0] + sequence[^1]];
             result = Math.Min(result, distance);
         }
 
