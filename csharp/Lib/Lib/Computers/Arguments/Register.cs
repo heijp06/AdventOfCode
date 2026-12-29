@@ -14,4 +14,5 @@ internal class Register : IArgument
 
     public int GetValue() => _computer[_name];
     public void SetValue(int value) => _computer[_name] = value;
+    public override string ToString() => $"{_name}={_computer[_name]}";
 }

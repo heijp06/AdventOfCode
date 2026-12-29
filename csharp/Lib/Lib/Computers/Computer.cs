@@ -16,10 +16,8 @@ public class Computer()
     }
     public override string ToString()
     {
-        var registers = _registers
-            .OrderBy(kvp => kvp.Key)
-            .Select(kvp => $"{kvp.Key}={kvp.Value} ");
-        return $"{registers}PC={PC}";
+        var registers = string.Join(' ', _registers.OrderBy(kvp => kvp.Key).Select(kvp => $"{kvp.Key}={kvp.Value}"));
+        return $"{registers} PC={PC}";
     }
 
     public List<IInstruction> Instructions { get; } = [];
@@ -46,7 +44,7 @@ public class Computer()
     private static IArgument GetArgument(Computer computer, string line, int number)
     {
         var argument = line.Split(' ')[number];
-        return char.IsDigit(argument[0])
+        return argument[0] == '-' || char.IsDigit(argument[0])
             ? new Literal(argument.Ints(true).First())
             : new Register(computer, argument[0]);
     }
@@ -88,6 +86,9 @@ public class Computer()
     public void Run()
     {
         while (!Halted)
+        {
+            Dump();
             Step();
+        }
     }
 }
