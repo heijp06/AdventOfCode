@@ -25,7 +25,7 @@ public class Puzzle(ImmutableList<string> rows)
             .Select(item => item.Coordinate)
             .ToImmutableArray();
         var radix = coordinates.Length;
-        var lengths = new Dictionary<int, int>();
+        var lengths = new int[radix * radix];
         foreach (var indexes in Enumerable.Range(0, radix).Combinations(2))
         {
             var index1 = indexes.First();
