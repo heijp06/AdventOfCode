@@ -1,5 +1,6 @@
 ﻿using Lib;
 using Lib.Extensions;
+using Lib.Graphs;
 using System.Collections.Immutable;
 
 namespace Src;
@@ -35,6 +36,8 @@ public class Puzzle(ImmutableList<string> rows)
             lengths[radix * index2 + index1] = length;
         }
 
+        var start = coordinates[0];
+        var rest = coordinates[1..];
         var result = int.MaxValue;
         foreach (var permutation in Enumerable.Range(1, radix - 1).Permutations())
         {
