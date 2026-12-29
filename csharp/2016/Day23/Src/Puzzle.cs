@@ -22,6 +22,6 @@ public class Puzzle(ImmutableList<string> rows)
             return 77 * 80 + Calc.Faculty(a);
         var computer = Computer.Parse([$"cpy {a} a", .. rows]);
         computer.Run();
-        return computer.A;
+        return computer['a'];
     }
 }
