@@ -25,8 +25,14 @@ public class Computer()
     public static Computer Parse(IEnumerable<string> code)
     {
         var computer = new Computer();
-        computer.Instructions.AddRange([.. code.Select(line => Parse(computer, line))]);
+        computer.Load(code);
         return computer;
+    }
+    public void Load(IEnumerable<string> code)
+    {
+        _registers.Clear();
+        Instructions.Clear();
+        Instructions.AddRange([.. code.Select(line => Parse(this, line))]);
     }
     private static IInstruction Parse(Computer computer, string line)
     {
