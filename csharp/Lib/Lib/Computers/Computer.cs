@@ -7,12 +7,21 @@ namespace Lib.Computers;
 
 public class Computer()
 {
-    public int A { get; set; }
-    public int B { get; set; }
-    public int C { get; set; }
-    public int D { get; set; }
+    private readonly Dictionary<char, int> _registers = [];
     public int PC { get; set; }
-    public override string ToString() => $"A={A} B={B} C={C} D={D} PC={PC}";
+    public int this[char c]
+    {
+        get => _registers[c];
+        set => _registers[c] = value;
+    }
+    public override string ToString()
+    {
+        var registers = _registers
+            .OrderBy(kvp => kvp.Key)
+            .Select(kvp => $"{kvp.Key}={kvp.Value} ");
+        return $"{registers}PC={PC}";
+    }
+
     public List<IInstruction> Instructions { get; } = [];
     public bool Halted => PC >= Instructions.Count;
     public static Computer Parse(IEnumerable<string> code)
@@ -37,14 +46,9 @@ public class Computer()
     private static IArgument GetArgument(Computer computer, string line, int number)
     {
         var argument = line.Split(' ')[number];
-        return argument switch
-        {
-            "a" => new RegisterA(computer),
-            "b" => new RegisterB(computer),
-            "c" => new RegisterC(computer),
-            "d" => new RegisterD(computer),
-            _ => new Literal(argument.Ints(true).First()),
-        };
+        return char.IsDigit(argument[0])
+            ? new Literal(argument.Ints(true).First())
+            : new Register(computer, argument[0]);
     }
     public void Step() => Instructions[PC++].Execute();
     internal void Dump()

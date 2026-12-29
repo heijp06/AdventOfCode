@@ -19,7 +19,7 @@ internal class ComputerTests
         ]);
         computer.Run();
 
-        Assert.That(computer.A, Is.EqualTo(3));
+        Assert.That(computer['a'], Is.EqualTo(3));
     }
 
     [Test]
@@ -35,7 +35,7 @@ internal class ComputerTests
         ]);
         computer.Run();
 
-        Assert.That(computer.A, Is.EqualTo(42));
+        Assert.That(computer['a'], Is.EqualTo(42));
     }
 
     [Test]
@@ -48,7 +48,7 @@ internal class ComputerTests
         ]);
         computer.Run();
 
-        Assert.That(computer.A, Is.EqualTo(0));
+        Assert.That(computer['a'], Is.EqualTo(0));
     }
 
     [Test]
@@ -63,7 +63,7 @@ internal class ComputerTests
         ]);
         computer.Run();
 
-        Assert.That(computer.A, Is.EqualTo(1));
+        Assert.That(computer['a'], Is.EqualTo(1));
     }
 
     [Test]
@@ -75,6 +75,6 @@ internal class ComputerTests
         ]);
         computer.Run();
 
-        Assert.That(computer.A, Is.EqualTo(-1));
+        Assert.That(computer['a'], Is.EqualTo(-1));
     }
 }
