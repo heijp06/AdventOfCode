@@ -21,10 +21,7 @@ public class Puzzle(ImmutableList<string> rows)
         if (shortcut && a > 5)
             return 77 * 80 + Calc.Faculty(a);
         var computer = Computer.Parse([$"cpy {a} a", .. rows]);
-
-        while (!computer.Halted)
-            computer.Step();
-
+        computer.Run();
         return computer.A;
     }
 }
