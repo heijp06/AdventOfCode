@@ -26,7 +26,7 @@ internal class Debugger
         Information("Type \"help\" for help, \"quit\" to quit.");
     }
 
-    public void Information(string message)
+    public void Information(string? message = null)
     {
         var current = Console.ForegroundColor;
         Console.ForegroundColor = _style.Information;
@@ -36,7 +36,7 @@ internal class Debugger
 
     public bool Stop { get; set; }
 
-    public void Error(string message)
+    public void Error(string? message = null)
     {
         var current = Console.ForegroundColor;
         Console.ForegroundColor = _style.Error;
@@ -56,15 +56,22 @@ internal class Debugger
             Console.Write("> ");
             var input = Console.ReadLine()?.Trim() ?? string.Empty;
             var tokens = input.Split(' ').ToImmutableArray();
-            ICommand? command = null;
-            if (tokens.Length > 0)
-            {
-                command = Commands.FirstOrDefault(
-                    command => command.Names.Any(name => name.Equals(tokens[0], StringComparison.OrdinalIgnoreCase)));
-                command?.Execute(tokens);
-            }
-            if (command == null)
+            var command = FindCommand(tokens);
+            if (command != null)
+                command.Execute(tokens);
+            else
                 Banner();
         }
+    }
+
+    public ICommand? FindCommand(ImmutableArray<string> tokens)
+    {
+        ICommand? command = null;
+        if (tokens.Length > 0)
+        {
+            command = Commands.FirstOrDefault(
+                command => command.Names.Any(name => name.Equals(tokens[0], StringComparison.OrdinalIgnoreCase)));
+        }
+        return command;
     }
 }
