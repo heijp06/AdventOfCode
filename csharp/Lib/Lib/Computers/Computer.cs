@@ -22,6 +22,7 @@ public class Computer()
 
     public List<IInstruction> Instructions { get; } = [];
     public bool Halted => PC >= Instructions.Count;
+    public Statistics Statistics { get; } = new();
     public static Computer Parse(IEnumerable<string> code)
     {
         var computer = new Computer();
