@@ -41,12 +41,16 @@ public class Computer()
         var tokens = line.Split(' ');
         return tokens[0] switch
         {
+            "add" => new AddInstruction(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
             "cpy" => new Copy(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
-            "inc" => new Increment(GetArgument(computer, tokens[1])),
             "dec" => new Decrement(GetArgument(computer, tokens[1])),
+            "inc" => new Increment(GetArgument(computer, tokens[1])),
             "jnz" => new JumpNotZero(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
-            "tgl" => new ToggleInstruction(computer, GetArgument(computer, tokens[1])),
+            "mul" => new MulInstruction(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
             "out" => new Out(GetArgument(computer, tokens[1])),
+            "tgl" => new ToggleInstruction(computer, GetArgument(computer, tokens[1])),
+            "set" => new SetInstruction(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
+            "sub" => new SubInstruction(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
             _ => throw new NotImplementedException(),
         };
     }
