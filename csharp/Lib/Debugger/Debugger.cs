@@ -8,7 +8,8 @@ namespace Debugger;
 internal class Debugger
 {
     public ImmutableArray<ICommand> Commands { get; }
-    public HashSet<int> Breakpoints = [];
+    public readonly HashSet<int> Breakpoints = [];
+    public readonly Dictionary<int, string> Comments = [];
     private string? _file;
     private readonly IStyle _style = new Default();
     public Debugger()
@@ -23,7 +24,10 @@ internal class Debugger
             new LoadCommand(this),
             _stepCommand,
             new RunCommand(this),
-            new BreakpointCommand(this)
+            new BreakpointCommand(this),
+            new StatisticsCommand(this),
+            new CommentCommand(this),
+            new InstructionCommand(this)
         ];
     }
 
@@ -57,12 +61,18 @@ internal class Debugger
 
     public void Load(string file)
     {
+        if (_file != file)
+            Comments.Clear();
         _file = file;
         Computer.Load(File.ReadAllLines(file));
         DrawState();
     }
 
-    public void Reload() => Load(_file);
+    public void Reload()
+    {
+        if (_file != null)
+            Load(_file);
+    }
 
     public void DrawState()
     {
@@ -82,15 +92,21 @@ internal class Debugger
             var instruction = Computer.Instructions[i];
             Console.Write($"{i,2} {breakpoint} {caret} ");
             Console.ForegroundColor = i == Computer.PC ? _style.CurrentLine : _style.Computer;
-            Console.WriteLine(instruction);
+            Console.Write($"{instruction,-31} ");
             Console.ForegroundColor = _style.Computer;
+            if (Comments.TryGetValue(i, out var comment))
+            {
+                Console.ForegroundColor = _style.Comment;
+                Console.Write("# " + comment);
+                Console.ForegroundColor = _style.Computer;
+            }
+            Console.WriteLine();
         }
 
         Console.WriteLine(dashes);
 
         Console.ForegroundColor = current;
     }
-
     public void Start()
     {
         while (!Stop)
@@ -105,7 +121,6 @@ internal class Debugger
                 Banner();
         }
     }
-
     public ICommand? FindCommand(ImmutableArray<string> tokens)
     {
         ICommand? command = null;
@@ -115,5 +130,42 @@ internal class Debugger
                 command => command.Names.Any(name => name.Equals(tokens[0], StringComparison.OrdinalIgnoreCase)));
         }
         return command;
+    }
+    public void InsertInstruction(int line, string text)
+    {
+        Computer.InsertInstruction(line, text);
+        var comments = Comments.Keys.Where(i => i >= line).OrderByDescending(i => i).ToImmutableArray();
+        foreach (var comment in comments)
+        {
+            Comments[comment + 1] = Comments[comment];
+            Comments.Remove(comment);
+        }
+        var breakpoints = Breakpoints.Where(i => i >= line).OrderByDescending(i => i).ToImmutableArray();
+        foreach (var breakpoint in breakpoints)
+        {
+            Breakpoints.Add(breakpoint + 1);
+            Breakpoints.Remove(breakpoint);
+        }
+    }
+
+    public void RemoveInstruction(int line)
+    {
+        Computer.Instructions.RemoveAt(line);
+        Comments.Remove(line);
+        Breakpoints.Remove(line);
+        var comments = Comments.Keys.Where(i => i >= line).OrderByDescending(i => i).ToImmutableArray();
+        foreach (var comment in comments)
+        {
+            Comments[comment - 1] = Comments[comment];
+            Comments.Remove(comment);
+        }
+        var breakpoints = Breakpoints.Where(i => i >= line).OrderByDescending(i => i).ToImmutableArray();
+        foreach (var breakpoint in breakpoints)
+        {
+            Breakpoints.Add(breakpoint - 1);
+            Breakpoints.Remove(breakpoint);
+        }
+        if (line < Computer.PC)
+            Computer.PC--;
     }
 }
