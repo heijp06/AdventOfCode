@@ -12,6 +12,6 @@ internal class ToggleInstruction(Computer computer, IArgument argument) : IInstr
         if (index >= 0 && index < instructions.Count)
             computer.Instructions[index] = instructions[index].Toggle();
     }
-    public IInstruction Toggle() => new Increment(argument);
+    public IInstruction Toggle() => new IncrementInstruction(argument);
     public override string ToString() => $"tgl {argument}";
 }
