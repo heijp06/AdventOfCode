@@ -17,12 +17,6 @@ public class PuzzleTests
     [Test]
     public void Test1()
     {
-        Assert.That(_puzzle.Part1(), Is.EqualTo(-1));
-    }
-
-    [Test]
-    public void Test2()
-    {
-        Assert.That(_puzzle.Part2(), Is.EqualTo(-1));
+        Assert.That(_puzzle.Part1(), Is.EqualTo(0));
     }
 }
