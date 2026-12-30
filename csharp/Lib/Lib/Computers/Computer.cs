@@ -38,20 +38,20 @@ public class Computer()
 
     private static IInstruction Parse(Computer computer, string line)
     {
-        return line[0] switch
+        var tokens = line.Split(' ');
+        return tokens[0] switch
         {
-            'c' => new Copy(computer, GetArgument(computer, line, 1), GetArgument(computer, line, 2)),
-            'i' => new Increment(GetArgument(computer, line, 1)),
-            'd' => new Decrement(GetArgument(computer, line, 1)),
-            'j' => new JumpNotZero(computer, GetArgument(computer, line, 1), GetArgument(computer, line, 2)),
-            't' => new ToggleInstruction(computer, GetArgument(computer, line, 1)),
-            'o' => new Out(GetArgument(computer, line, 1)),
+            "cpy" => new Copy(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
+            "inc" => new Increment(GetArgument(computer, tokens[1])),
+            "dec" => new Decrement(GetArgument(computer, tokens[1])),
+            "jnz" => new JumpNotZero(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
+            "tgl" => new ToggleInstruction(computer, GetArgument(computer, tokens[1])),
+            "out" => new Out(GetArgument(computer, tokens[1])),
             _ => throw new NotImplementedException(),
         };
     }
-    private static IArgument GetArgument(Computer computer, string line, int number)
+    private static IArgument GetArgument(Computer computer, string argument)
     {
-        var argument = line.Split(' ')[number];
         return argument[0] == '-' || char.IsDigit(argument[0])
             ? new Literal(argument.Ints(true).First())
             : new Register(computer, argument[0]);
