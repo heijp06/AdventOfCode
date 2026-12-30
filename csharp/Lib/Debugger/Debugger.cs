@@ -165,5 +165,7 @@ internal class Debugger
             Breakpoints.Add(breakpoint - 1);
             Breakpoints.Remove(breakpoint);
         }
+        if (line < Computer.PC)
+            Computer.PC--;
     }
 }
