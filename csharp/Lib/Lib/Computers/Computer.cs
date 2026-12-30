@@ -113,7 +113,7 @@ public class Computer()
             return;
         var instruction = Parse(text);
         Instructions.Insert(index, instruction);
-        if (index <= PC)
+        if (index < PC)
             PC++;
     }
 }
