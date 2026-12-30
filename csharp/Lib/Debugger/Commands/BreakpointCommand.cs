@@ -27,10 +27,10 @@ internal class BreakpointCommand(Debugger debugger) : Command(debugger)
 
     public override void Help(ImmutableArray<string> tokens)
     {
-        var command = tokens[0];
-        Information($"Usage: {command} [argument]");
-        Information($"{command,-23} Toggle a breakpoint at the current line");
-        Information($"{command + " <number>",-23} Toggle a breakpoint at a specific line number");
-        Information($"{command + " <clear|cl>",-23} Clear all breakpoints");
+        ShowCommandHelp(tokens[0], [
+            (string.Empty, "Toggle a breakpoint at the current line"),
+            ("<number>", "Toggle a breakpoint at a specific line number"),
+            ("<clear|cl>", "Clear all breakpoints"),
+        ]);
     }
 }

@@ -2,15 +2,16 @@
 
 namespace Lib.Computers.Instructions;
 
-internal class ToggleInstruction(Computer computer, IArgument argument) : IInstruction
+// Day 23 2016.
+internal class ToggleInstruction(Computer computer, IArgument argument) :
+    SingleArgumentInstruction(computer, argument)
 {
-    public void Execute()
+    public override string Name => "tgl";
+    protected override void DoExecute()
     {
-        var index = computer.PC + argument.GetValue() - 1;
-        var instructions = computer.Instructions;
+        var index = Computer.PC + Argument.GetValue() - 1;
+        var instructions = Computer.Instructions;
         if (index >= 0 && index < instructions.Count)
-            computer.Instructions[index] = instructions[index].Toggle();
+            Computer.Instructions[index] = instructions[index].Toggle();
     }
-    public IInstruction Toggle() => new Increment(argument);
-    public override string ToString() => $"tgl {argument}";
 }
