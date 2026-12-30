@@ -1,4 +1,8 @@
-﻿using System.Collections.Immutable;
+﻿using Lib.Extensions;
+using System.Collections.Immutable;
+
+using TupleLookup =
+    System.Collections.Immutable.ImmutableDictionary<int, System.Collections.Immutable.ImmutableArray<(int, int)>>;
 
 namespace Src;
 
@@ -6,11 +10,76 @@ public class Puzzle(ImmutableList<string> rows)
 {
     public int Part1()
     {
-        return -1;
+        var tuples = Parse();
+
+        var current = new List<(int, int, TupleLookup)> { (0, 0, tuples) };
+        var next = new List<(int, int, TupleLookup)>();
+        var strongest = -1;
+
+        while (current.Count > 0)
+        {
+            foreach (var (port, strength, rest) in current)
+            {
+                if (!rest.TryGetValue(port, out var components))
+                {
+                    strongest = Math.Max(strongest, strength);
+                    continue;
+                }
+
+                foreach (var (port1, port2) in components)
+                {
+                    if (port1 != port2)
+                    {
+                        var newComponents = components.Remove((port1, port2));
+                        var newRest = newComponents.Length > 0
+                            ? rest.SetItem(port1, newComponents)
+                            : rest.Remove(port1);
+                        newComponents = rest[port2].Remove((port2, port1));
+                        newRest = newComponents.Length > 0
+                            ? newRest.SetItem(port2, newComponents)
+                            : newRest.Remove(port2);
+                        next.Add((port2, strength + port1 + port2, newRest));
+                    }
+                    else
+                    {
+                        var newComponents = components.Remove((port1, port1));
+                        var newRest = newComponents.Length > 0
+                            ? rest.SetItem(port1, newComponents)
+                            : rest.Remove(port1);
+                        next.Add((port1, strength + 2 * port1, newRest));
+                    }
+                }
+            }
+
+            (current, next) = (next, current);
+            next.Clear();
+        }
+
+        return strongest;
     }
 
     public int Part2()
     {
         return -1;
+    }
+
+    private TupleLookup Parse()
+    {
+        var dict = new Dictionary<int, ImmutableArray<(int Port1, int Port2)>>();
+        foreach (var row in rows)
+        {
+            var ints = row.Ints();
+            var (port1, port2) = (ints.First(), ints.Last());
+            if (!dict.TryGetValue(port1, out var list))
+                list = [];
+            dict[port1] = [(port1, port2), .. list];
+            if (port1 != port2)
+            {
+                if (!dict.TryGetValue(port2, out list))
+                    list = [];
+                dict[port2] = [(port2, port1), .. list];
+            }
+        }
+        return dict.ToImmutableDictionary();
     }
 }
