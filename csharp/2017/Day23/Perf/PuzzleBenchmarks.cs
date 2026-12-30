@@ -6,7 +6,7 @@ namespace Perf;
 
 public class PuzzleBenchmarks
 {
-    private readonly Puzzle _puzzle = new Puzzle(Input.Rows("Perf"));
+    private readonly Puzzle _puzzle = new Puzzle([.. Input.Rows("Perf")]);
 
     [Benchmark]
     public void DoPart1()

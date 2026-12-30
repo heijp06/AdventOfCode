@@ -11,7 +11,7 @@ public class PuzzleTests
     [SetUp]
     public void Setup()
     {
-        _puzzle = new Puzzle(_data);
+        _puzzle = new Puzzle([.. _data]);
     }
 
     [Test]
