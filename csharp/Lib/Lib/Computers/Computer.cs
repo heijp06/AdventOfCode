@@ -33,13 +33,15 @@ public class Computer()
     {
         PC = 0;
         _registers.Clear();
+        Statistics.Clear();
         Instructions.Clear();
         Instructions.AddRange([.. code.Select(line => Parse(this, line))]);
     }
 
-    private static IInstruction Parse(Computer computer, string line)
+    private IInstruction Parse(Computer computer, string line)
     {
         var tokens = line.Split(' ');
+        Statistics.AddInstruction(tokens[0]);
         return tokens[0] switch
         {
             "add" => new AddInstruction(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),

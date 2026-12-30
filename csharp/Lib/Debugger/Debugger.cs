@@ -23,7 +23,8 @@ internal class Debugger
             new LoadCommand(this),
             _stepCommand,
             new RunCommand(this),
-            new BreakpointCommand(this)
+            new BreakpointCommand(this),
+            new StatisticsCommand(this)
         ];
     }
 
