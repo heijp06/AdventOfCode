@@ -2,9 +2,9 @@
 
 namespace Lib.Computers.Instructions;
 
-internal class DecrementInstruction(IArgument argument) : IInstruction
+internal class DecrementInstruction(Computer computer, IArgument argument) :
+    SingleArgumentInstruction(computer, argument)
 {
-    public void Execute() => argument.SetValue(argument.GetValue() - 1);
-    public IInstruction Toggle() => new IncrementInstruction(argument);
-    public override string ToString() => $"dec {argument}";
+    public override string Name => "dec";
+    protected override void DoExecute() => Argument.SetValue(Argument.GetValue() - 1);
 }

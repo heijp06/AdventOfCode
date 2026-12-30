@@ -3,13 +3,12 @@ using Lib.TextWriters;
 
 namespace Lib.Computers.Instructions;
 
-internal class OutInstruction(IArgument argument) : IInstruction
+internal class OutInstruction(Computer computer, IArgument argument) : SingleArgumentInstruction(computer, argument)
 {
-    public void Execute()
+    public override string Name => "out";
+    protected override void DoExecute()
     {
         using var writer = new ConsoleAndDebugWriter();
-        writer.Write(argument.GetValue());
+        writer.Write(Argument.GetValue());
     }
-    public IInstruction Toggle() => new IncrementInstruction(argument);
-    public override string ToString() => $"out {argument}";
 }

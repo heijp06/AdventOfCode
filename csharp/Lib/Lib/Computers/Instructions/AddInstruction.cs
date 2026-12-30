@@ -2,9 +2,9 @@
 
 namespace Lib.Computers.Instructions;
 
-internal class AddInstruction(Computer computer, IArgument argument1, IArgument argument2) : IInstruction
+internal class AddInstruction(Computer computer, IArgument argument1, IArgument argument2) :
+    DoubleArgumentInstruction(computer, argument1, argument2)
 {
-    public void Execute() => argument1.SetValue(argument1.GetValue() + argument2.GetValue());
-    public IInstruction Toggle() => new JumpNotZeroInstruction(computer, argument1, argument2);
-    public override string ToString() => $"add {argument1} {argument2}";
+    public override string Name => "add";
+    protected override void DoExecute() => Argument1.SetValue(Argument1.GetValue() + Argument2.GetValue());
 }
