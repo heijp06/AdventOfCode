@@ -8,7 +8,7 @@ internal static class Program
 {
     public static void Main()
     {
-        var puzzle = new Puzzle(Input.Rows());
+        var puzzle = new Puzzle([.. Input.Rows()]);
 
         DoPart(1, puzzle.Part1);
         DoPart(2, puzzle.Part2);
