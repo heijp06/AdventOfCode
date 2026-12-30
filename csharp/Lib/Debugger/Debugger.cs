@@ -27,6 +27,7 @@ internal class Debugger
             new BreakpointCommand(this),
             new StatisticsCommand(this),
             new CommentCommand(this),
+            new InstructionCommand(this)
         ];
     }
 
@@ -106,7 +107,6 @@ internal class Debugger
 
         Console.ForegroundColor = current;
     }
-
     public void Start()
     {
         while (!Stop)
@@ -121,7 +121,6 @@ internal class Debugger
                 Banner();
         }
     }
-
     public ICommand? FindCommand(ImmutableArray<string> tokens)
     {
         ICommand? command = null;
@@ -131,5 +130,40 @@ internal class Debugger
                 command => command.Names.Any(name => name.Equals(tokens[0], StringComparison.OrdinalIgnoreCase)));
         }
         return command;
+    }
+    public void InsertInstruction(int line, string text)
+    {
+        Computer.InsertInstruction(line, text);
+        var comments = Comments.Keys.Where(i => i >= line).OrderByDescending(i => i).ToImmutableArray();
+        foreach (var comment in comments)
+        {
+            Comments[comment + 1] = Comments[comment];
+            Comments.Remove(comment);
+        }
+        var breakpoints = Breakpoints.Where(i => i >= line).OrderByDescending(i => i).ToImmutableArray();
+        foreach (var breakpoint in breakpoints)
+        {
+            Breakpoints.Add(breakpoint + 1);
+            Breakpoints.Remove(breakpoint);
+        }
+    }
+
+    public void RemoveInstruction(int line)
+    {
+        Computer.Instructions.RemoveAt(line);
+        Comments.Remove(line);
+        Breakpoints.Remove(line);
+        var comments = Comments.Keys.Where(i => i >= line).OrderByDescending(i => i).ToImmutableArray();
+        foreach (var comment in comments)
+        {
+            Comments[comment - 1] = Comments[comment];
+            Comments.Remove(comment);
+        }
+        var breakpoints = Breakpoints.Where(i => i >= line).OrderByDescending(i => i).ToImmutableArray();
+        foreach (var breakpoint in breakpoints)
+        {
+            Breakpoints.Add(breakpoint - 1);
+            Breakpoints.Remove(breakpoint);
+        }
     }
 }

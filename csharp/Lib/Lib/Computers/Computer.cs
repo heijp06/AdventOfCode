@@ -31,37 +31,42 @@ public class Computer()
     }
     public void Load(IEnumerable<string> code)
     {
+        Clear();
+        Instructions.AddRange([.. code.Select(Parse)]);
+    }
+
+    public void Clear()
+    {
         PC = 0;
         _registers.Clear();
         Statistics.Clear();
         Instructions.Clear();
-        Instructions.AddRange([.. code.Select(line => Parse(this, line))]);
     }
 
-    private IInstruction Parse(Computer computer, string line)
+    private IInstruction Parse(string line)
     {
         var tokens = line.Split(' ');
         Statistics.AddInstruction(tokens[0]);
         return tokens[0] switch
         {
-            "add" => new AddInstruction(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
-            "cpy" => new CopyInstruction(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
-            "dec" => new DecrementInstruction(computer, GetArgument(computer, tokens[1])),
-            "inc" => new IncrementInstruction(computer, GetArgument(computer, tokens[1])),
-            "jnz" => new JumpNotZeroInstruction(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
-            "mul" => new MulInstruction(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
-            "out" => new OutInstruction(computer, GetArgument(computer, tokens[1])),
-            "tgl" => new ToggleInstruction(computer, GetArgument(computer, tokens[1])),
-            "set" => new SetInstruction(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
-            "sub" => new SubInstruction(computer, GetArgument(computer, tokens[1]), GetArgument(computer, tokens[2])),
+            "add" => new AddInstruction(this, GetArgument(tokens[1]), GetArgument(tokens[2])),
+            "cpy" => new CopyInstruction(this, GetArgument(tokens[1]), GetArgument(tokens[2])),
+            "dec" => new DecrementInstruction(this, GetArgument(tokens[1])),
+            "inc" => new IncrementInstruction(this, GetArgument(tokens[1])),
+            "jnz" => new JumpNotZeroInstruction(this, GetArgument(tokens[1]), GetArgument(tokens[2])),
+            "mul" => new MulInstruction(this, GetArgument(tokens[1]), GetArgument(tokens[2])),
+            "out" => new OutInstruction(this, GetArgument(tokens[1])),
+            "tgl" => new ToggleInstruction(this, GetArgument(tokens[1])),
+            "set" => new SetInstruction(this, GetArgument(tokens[1]), GetArgument(tokens[2])),
+            "sub" => new SubInstruction(this, GetArgument(tokens[1]), GetArgument(tokens[2])),
             _ => throw new NotImplementedException(),
         };
     }
-    private static IArgument GetArgument(Computer computer, string argument)
+    private IArgument GetArgument(string argument)
     {
         return argument[0] == '-' || char.IsDigit(argument[0])
             ? new Literal(argument.Ints(true).First())
-            : new Register(computer, argument[0]);
+            : new Register(this, argument[0]);
     }
     public void Step() => Instructions[PC++].Execute();
     internal void Dump()
@@ -97,10 +102,16 @@ public class Computer()
         if (PC > pc)
             Dump();
     }
-
     public void Run()
     {
         while (!Halted)
             Step();
+    }
+    public void InsertInstruction(int index, string text)
+    {
+        if (index < 0 || index > Instructions.Count)
+            return;
+        var instruction = Parse(text);
+        Instructions.Insert(index, instruction);
     }
 }
