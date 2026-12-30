@@ -10,19 +10,36 @@ public class Puzzle(ImmutableList<string> rows)
 {
     public int Part1()
     {
+        return Solve(true);
+    }
+
+    public int Part2()
+    {
+        return Solve(false);
+    }
+
+    private int Solve(bool part1)
+    {
         var tuples = Parse();
 
-        var current = new List<(int, int, TupleLookup)> { (0, 0, tuples) };
-        var next = new List<(int, int, TupleLookup)>();
-        var strongest = -1;
+        var current = new List<(int, (int, int), TupleLookup)> { (0, (0, 0), tuples) };
+        var next = new List<(int, (int, int), TupleLookup)>();
+        var best = (-1, -1, -1);
 
         while (current.Count > 0)
         {
-            foreach (var (port, strength, rest) in current)
+            foreach (var (port, (length, strength), rest) in current)
             {
                 if (!rest.TryGetValue(port, out var components))
                 {
-                    strongest = Math.Max(strongest, strength);
+                    var (longest, strongestLongest, strongestOverall) = best;
+                    strongestOverall = Math.Max(strongestOverall, strength);
+                    if (length > longest)
+                        best = (length, strength, strongestOverall);
+                    else if (length == longest)
+                        best = (longest, Math.Max(strongestLongest, strength), strongestOverall);
+                    else
+                        best = (longest, strongestLongest, strongestOverall);
                     continue;
                 }
 
@@ -38,7 +55,7 @@ public class Puzzle(ImmutableList<string> rows)
                         newRest = newComponents.Length > 0
                             ? newRest.SetItem(port2, newComponents)
                             : newRest.Remove(port2);
-                        next.Add((port2, strength + port1 + port2, newRest));
+                        next.Add((port2, (length + 1, strength + port1 + port2), newRest));
                     }
                     else
                     {
@@ -46,7 +63,7 @@ public class Puzzle(ImmutableList<string> rows)
                         var newRest = newComponents.Length > 0
                             ? rest.SetItem(port1, newComponents)
                             : rest.Remove(port1);
-                        next.Add((port1, strength + 2 * port1, newRest));
+                        next.Add((port1, (length + 1, strength + 2 * port1), newRest));
                     }
                 }
             }
@@ -55,12 +72,9 @@ public class Puzzle(ImmutableList<string> rows)
             next.Clear();
         }
 
-        return strongest;
-    }
+        var (_, result2, result1) = best;
 
-    public int Part2()
-    {
-        return -1;
+        return part1 ? result1 : result2;
     }
 
     private TupleLookup Parse()
