@@ -8,7 +8,8 @@ namespace Debugger;
 internal class Debugger
 {
     public ImmutableArray<ICommand> Commands { get; }
-    public HashSet<int> Breakpoints = [];
+    public readonly HashSet<int> Breakpoints = [];
+    public readonly Dictionary<int, string> Comments = [];
     private string? _file;
     private readonly IStyle _style = new Default();
     public Debugger()
@@ -24,7 +25,8 @@ internal class Debugger
             _stepCommand,
             new RunCommand(this),
             new BreakpointCommand(this),
-            new StatisticsCommand(this)
+            new StatisticsCommand(this),
+            new CommentCommand(this),
         ];
     }
 
@@ -58,12 +60,18 @@ internal class Debugger
 
     public void Load(string file)
     {
+        if (_file != file)
+            Comments.Clear();
         _file = file;
         Computer.Load(File.ReadAllLines(file));
         DrawState();
     }
 
-    public void Reload() => Load(_file);
+    public void Reload()
+    {
+        if (_file != null)
+            Load(_file);
+    }
 
     public void DrawState()
     {
@@ -83,8 +91,15 @@ internal class Debugger
             var instruction = Computer.Instructions[i];
             Console.Write($"{i,2} {breakpoint} {caret} ");
             Console.ForegroundColor = i == Computer.PC ? _style.CurrentLine : _style.Computer;
-            Console.WriteLine(instruction);
+            Console.Write($"{instruction,-31} ");
             Console.ForegroundColor = _style.Computer;
+            if (Comments.TryGetValue(i, out var comment))
+            {
+                Console.ForegroundColor = _style.Comment;
+                Console.Write("# " + comment);
+                Console.ForegroundColor = _style.Computer;
+            }
+            Console.WriteLine();
         }
 
         Console.WriteLine(dashes);

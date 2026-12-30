@@ -7,4 +7,5 @@ internal interface IStyle
     ConsoleColor Information { get; }
     ConsoleColor Computer { get; }
     ConsoleColor CurrentLine { get; }
+    ConsoleColor Comment { get; }
 }

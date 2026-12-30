@@ -7,4 +7,5 @@ internal class Default : IStyle
     public ConsoleColor Information => ConsoleColor.Blue;
     public ConsoleColor Computer => ConsoleColor.Gray;
     public ConsoleColor CurrentLine => ConsoleColor.White;
+    public ConsoleColor Comment => ConsoleColor.Green;
 }
