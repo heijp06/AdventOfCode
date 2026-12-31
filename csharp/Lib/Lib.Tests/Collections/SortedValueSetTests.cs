@@ -4,7 +4,7 @@ using System.Collections.Immutable;
 namespace Lib.Tests.Collections;
 
 [TestFixture]
-internal class SortedValueListTests
+internal class SortedValueSetTests
 {
     [TestCase(0)]
     [TestCase(1)]
@@ -18,6 +18,51 @@ internal class SortedValueListTests
             .Aggregate(SortedValueSet<int>.Empty, (acc, i) => acc.Add(i));
 
         Assert.That(set, Has.Count.EqualTo(count));
+    }
+
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(10)]
+    public void CheckEnumerable(int count)
+    {
+        IEnumerable<int> sequence = Enumerable
+            .Range(1, count);
+        var set = sequence
+            .Aggregate(SortedValueSet<int>.Empty, (acc, i) => acc.Add(i));
+
+        Assert.That(set, Is.EqualTo(sequence));
+    }
+
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(10)]
+    public void First(int count)
+    {
+        IEnumerable<int> sequence = Enumerable
+            .Range(1, count)
+            .Reverse();
+        var set = sequence
+            .Aggregate(SortedValueSet<int>.Empty, (acc, i) => acc.Add(i));
+
+        Assert.That(set.First(), Is.EqualTo(1));
+    }
+
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(10)]
+    public void Last(int count)
+    {
+        IEnumerable<int> sequence = Enumerable
+            .Range(1, count)
+            .Reverse();
+        var set = sequence
+            .Aggregate(SortedValueSet<int>.Empty, (acc, i) => acc.Add(i));
+
+        Assert.That(set.Last(), Is.EqualTo(count));
     }
 
     private static readonly ImmutableArray<(ImmutableArray<int>, ImmutableArray<int>)> SameReferenceCases = [

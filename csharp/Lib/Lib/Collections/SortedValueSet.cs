@@ -23,6 +23,9 @@ public abstract class SortedValueSet<T> : IEnumerable<T>
             yield break;
         }
         public override int GetHashCode() => 0;
+        public override T First() => throw new InvalidOperationException();
+        public override T Last() => throw new InvalidOperationException();
+        public override string ToString() => "{}";
     }
     private class SetNode : SortedValueSet<T>
     {
@@ -111,6 +114,9 @@ public abstract class SortedValueSet<T> : IEnumerable<T>
             foreach (var item in _right)
                 yield return item;
         }
+        public override T First() => _left == Empty ? _value : _left.First();
+        public override T Last() => _right == Empty ? _value : _right.Last();
+        public override string ToString() => "{" + string.Join(", ", this) + "}";
     }
     private static readonly Random Random = new(433024253);
     public static SortedValueSet<T> Empty { get; } = EmptySet.Instance;
@@ -119,5 +125,8 @@ public abstract class SortedValueSet<T> : IEnumerable<T>
     public abstract SortedValueSet<T> Remove(T value);
     public abstract override int GetHashCode();
     public abstract IEnumerator<T> GetEnumerator();
+    public abstract T First();
+    public abstract T Last();
+    public abstract override string ToString();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
