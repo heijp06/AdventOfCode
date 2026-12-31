@@ -1,24 +1,40 @@
 ﻿using Lib.Collections;
+using System.Collections.Immutable;
 
 namespace Lib.Tests.Collections;
 
 [TestFixture]
 internal class SortedValueListTests
 {
-    [Test]
-    public void EmptyListHasCountZero()
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(10)]
+    public void CountEqualsNumberOfDistinctItems(int count)
     {
-        var list = SortedValueList<int>.Empty;
+        var set = Enumerable
+            .Range(1, count)
+            .Aggregate(SortedValueSet<int>.Empty, (acc, i) => acc.Add(i));
 
-        Assert.That(list.Count, Is.EqualTo(0));
+        Assert.That(set, Has.Count.EqualTo(count));
     }
 
-    [Test]
-    public void TwoEmptyListsAreTheSameReference()
-    {
-        var list1 = SortedValueList<int>.Empty;
-        var list2 = SortedValueList<int>.Empty;
+    private static readonly ImmutableArray<(ImmutableArray<int>, ImmutableArray<int>)> SameReferenceCases = [
+        ([], []),
+        ([1, 2], [2, 1]),
+        ([2], [2, 2]),
+        ([1, 2, 3, 4], [1, 3, 2, 4])
+    ];
 
-        Assert.That(list1, Is.SameAs(list2));
+    [TestCaseSource(nameof(SameReferenceCases))]
+    public void ReferencesAreEqualWhenSameSetsAreCreatedDifferently(
+        (ImmutableArray<int>, ImmutableArray<int>) testCase)
+    {
+        var (list1, list2) = testCase;
+        var set1 = list1.Aggregate(SortedValueSet<int>.Empty, (acc, i) => acc.Add(i));
+        var set2 = list2.Aggregate(SortedValueSet<int>.Empty, (acc, i) => acc.Add(i));
+
+        Assert.That(set1, Is.SameAs(set2));
     }
 }
