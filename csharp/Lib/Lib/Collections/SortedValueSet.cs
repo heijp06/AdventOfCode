@@ -112,7 +112,7 @@ public abstract class SortedValueSet<T> : IEnumerable<T>
                 yield return item;
         }
     }
-    private static Random Random = new Random(433024253);
+    private static readonly Random Random = new(433024253);
     public static SortedValueSet<T> Empty { get; } = EmptySet.Instance;
     public abstract int Count { get; }
     public abstract SortedValueSet<T> Add(T value);
