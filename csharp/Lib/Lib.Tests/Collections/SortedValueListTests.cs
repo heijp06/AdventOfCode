@@ -28,12 +28,27 @@ internal class SortedValueListTests
     ];
 
     [TestCaseSource(nameof(SameReferenceCases))]
-    public void ReferencesAreEqualWhenSameSetsAreCreatedDifferently(
+    public void ReferencesAreEqualWhenItemsAreAddedInDifferentOrder(
         (ImmutableArray<int>, ImmutableArray<int>) testCase)
     {
         var (list1, list2) = testCase;
         var set1 = list1.Aggregate(SortedValueSet<int>.Empty, (acc, i) => acc.Add(i));
         var set2 = list2.Aggregate(SortedValueSet<int>.Empty, (acc, i) => acc.Add(i));
+
+        Assert.That(set1, Is.SameAs(set2));
+    }
+
+    [TestCaseSource(nameof(SameReferenceCases))]
+    public void ReferencesAreEqualWhenItemsAreRemovedInDifferentOrder(
+        (ImmutableArray<int>, ImmutableArray<int>) testCase)
+    {
+        var set = Enumerable
+            .Range(0, 6)
+            .Aggregate(SortedValueSet<int>.Empty, (acc, i) => acc.Add(i));
+
+        var (list1, list2) = testCase;
+        var set1 = list1.Aggregate(set, (acc, i) => acc.Remove(i));
+        var set2 = list2.Aggregate(set, (acc, i) => acc.Remove(i));
 
         Assert.That(set1, Is.SameAs(set2));
     }

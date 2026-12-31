@@ -17,6 +17,7 @@ public abstract class SortedValueSet<T> : IEnumerable<T>
         public static SortedValueSet<T> Instance { get; } = new EmptySet();
         public override int Count => 0;
         public override SortedValueSet<T> Add(T value) => SetNode.Create(Empty, value, Empty);
+        public override SortedValueSet<T> Remove(T value) => Empty;
         public override IEnumerator<T> GetEnumerator()
         {
             yield break;
@@ -65,18 +66,41 @@ public abstract class SortedValueSet<T> : IEnumerable<T>
             if (value.CompareTo(_value) < 0)
             {
                 var left = _left.Add(value);
-                //return left != _left ? Create(left, _value, _right) : this;
-                return Create(left, _value, _right);
+                return left != _left ? Create(left, _value, _right) : this;
             }
-
             if (value.CompareTo(_value) > 0)
             {
                 var right = _right.Add(value);
-                //return right != _right ? Create(_left, _value, right) : this;
-                return Create(_left, _value, right);
+                return right != _right ? Create(_left, _value, right) : this;
             }
-
             return this;
+        }
+        public override SortedValueSet<T> Remove(T value)
+        {
+            if (value.CompareTo(_value) < 0)
+            {
+                var left = _left.Remove(value);
+                return left != _left ? Create(left, _value, _right) : this;
+            }
+            if (value.CompareTo(_value) > 0)
+            {
+                var right = _right.Remove(value);
+                return right != _right ? Create(_left, _value, right) : this;
+            }
+            if (_left == Empty)
+                return _right;
+            if (_right == Empty)
+                return _left;
+            if (Random.Next(2) == 0)
+            {
+                var leftLast = _left.Last();
+                return Create(_left.Remove(leftLast), leftLast, _right);
+            }
+            else
+            {
+                var rightFirst = _right.First();
+                return Create(_left, rightFirst, _right.Remove(rightFirst));
+            }
         }
         public override int GetHashCode() => _hashCode;
         public override IEnumerator<T> GetEnumerator()
@@ -88,9 +112,11 @@ public abstract class SortedValueSet<T> : IEnumerable<T>
                 yield return item;
         }
     }
+    private static Random Random = new Random(433024253);
     public static SortedValueSet<T> Empty { get; } = EmptySet.Instance;
     public abstract int Count { get; }
     public abstract SortedValueSet<T> Add(T value);
+    public abstract SortedValueSet<T> Remove(T value);
     public abstract override int GetHashCode();
     public abstract IEnumerator<T> GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
